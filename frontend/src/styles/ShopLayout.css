@@ -1,0 +1,121 @@
+/* Heredamos las variables del Chef */
+:root {
+  --chef-gold: #b59461;
+}
+
+.shop-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #fff;
+}
+
+.shop-main {
+  flex: 1; /* Esto empuja el footer siempre al fondo */
+}
+
+.container-centered {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* =========================================
+   FOOTER REALISTA
+   ========================================= */
+.main-footer {
+  background-color: #1a1a1a;
+  color: #e8e2d9;
+  padding: 80px 0 0 0;
+  margin-top: 80px;
+  border-top: 3px solid var(--chef-gold);
+}
+
+.footer-content {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+  gap: 40px;
+  padding-bottom: 60px;
+}
+
+.footer-logo {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: white;
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+  font-family: 'Playfair Display', serif; /* Opcional para un look más chef */
+}
+
+.footer-logo span {
+  color: var(--chef-gold);
+}
+
+.footer-tagline {
+  font-size: 0.9rem;
+  line-height: 1.8;
+  opacity: 0.7;
+  max-width: 280px;
+}
+
+.footer-column h4 {
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 25px;
+  text-transform: uppercase;
+}
+
+.footer-column ul {
+  list-style: none;
+  padding: 0;
+}
+
+.footer-column ul li {
+  margin-bottom: 12px;
+}
+
+.footer-column a {
+  color: #e8e2d9;
+  text-decoration: none;
+  font-size: 0.85rem;
+  opacity: 0.6;
+  transition: all 0.3s ease;
+}
+
+.footer-column a:hover {
+  opacity: 1;
+  color: var(--chef-gold);
+  padding-left: 5px; /* Pequeño efecto de movimiento */
+}
+
+.footer-column p {
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+  opacity: 0.7;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 30px 0;
+  text-align: center;
+  font-size: 0.75rem;
+  opacity: 0.4;
+  letter-spacing: 1px;
+}
+
+.payment-methods {
+  margin-top: 25px;
+  font-size: 1.6rem;
+  display: flex;
+  gap: 15px;
+  filter: grayscale(100%);
+  opacity: 0.6;
+}
+
+.payment-methods span:hover {
+    filter: grayscale(0%);
+    opacity: 1;
+    cursor: default;
+}

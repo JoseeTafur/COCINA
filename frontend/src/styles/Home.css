@@ -1,0 +1,379 @@
+/* =========================================
+   VARIABLES CULINARIAS Y BASE
+   ========================================= */
+:root {
+  --chef-dark: #1e1e1e;
+  --chef-gold: #b59461;
+  --chef-olive: #4a5d23;
+  --chef-cream: #fdfaf5;
+  --chef-border: #e8e2d9;
+  --chef-text-light: #666;
+  --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.home-wrapper {
+  width: 100%;
+  background-color: #fff;
+  animation: fadeIn 0.8s ease-in;
+}
+
+.container-centered {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================
+   1. HERO SLIDER DINÁMICO
+   ========================================= */
+.hero-slider {
+  width: 100%;
+  height: 650px;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--chef-dark);
+}
+
+.slider-item {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 1s ease-in-out, transform 10s ease-out;
+}
+
+.slider-item.active {
+  opacity: 1;
+  transform: scale(1.05); /* Efecto Ken Burns suave */
+}
+
+.slider-content {
+  color: white;
+  z-index: 2;
+}
+
+.slider-tag {
+  color: var(--chef-gold);
+  font-weight: 800;
+  letter-spacing: 3px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  display: inline-block;
+  margin-bottom: 20px;
+}
+
+.slider-content h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 4.5rem;
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 25px;
+  max-width: 800px;
+  text-shadow: 2px 2px 15px rgba(0,0,0,0.4);
+}
+
+.slider-content p {
+  font-size: 1.1rem;
+  margin-bottom: 35px;
+  max-width: 500px;
+  color: rgba(255,255,255,0.9);
+}
+
+/* INDICADORES (DOTS) */
+.slider-dots {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  z-index: 10;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid white;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.dot.active {
+  background-color: var(--chef-gold);
+  border-color: var(--chef-gold);
+  width: 30px;
+  border-radius: 5px;
+}
+
+/* =========================================
+   2. QUICK NAV (CATEGORÍAS)
+   ========================================= */
+.quick-nav {
+  display: flex;
+  justify-content: space-between;
+  padding: 80px 0;
+  gap: 20px;
+}
+
+.q-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  flex: 1;
+  text-align: center;
+}
+
+.q-circle {
+  width: 100px;
+  height: 100px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  margin-bottom: 18px;
+  border: 1px solid var(--chef-border);
+  transition: var(--transition);
+}
+
+.q-item:hover .q-circle {
+  background-color: var(--chef-cream);
+  border-color: var(--chef-gold);
+  transform: translateY(-12px);
+  box-shadow: 0 15px 35px rgba(181, 148, 97, 0.15);
+}
+
+.q-item span {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--chef-dark);
+}
+
+/* =========================================
+   3. PROMO GRID
+   ========================================= */
+.promo-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  grid-template-rows: 280px 280px;
+  gap: 25px;
+  margin-bottom: 100px;
+}
+
+.grid-main, .grid-side-top, .grid-side-bottom {
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 40px;
+  color: white;
+  transition: var(--transition);
+}
+
+.overlay:hover {
+  background: linear-gradient(to top, rgba(181, 148, 97, 0.7) 0%, transparent 80%);
+}
+
+.overlay h3 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 10px; }
+.overlay h4 { font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+
+/* =========================================
+   4. PRODUCT SHELF & CARDS
+   ========================================= */
+.product-shelf {
+  padding-bottom: 100px;
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8rem;
+  font-weight: 900;
+  margin-bottom: 60px;
+  text-align: center;
+  color: var(--chef-dark);
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 35px;
+}
+
+.product-card {
+  background: white;
+  border: 1px solid var(--chef-border);
+  border-radius: 2px;
+  transition: var(--transition);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.product-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 25px 50px rgba(0,0,0,0.06);
+  border-color: var(--chef-gold);
+}
+
+.product-image {
+  height: 300px;
+  padding: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.product-image img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.product-card:hover img {
+  transform: scale(1.12);
+}
+
+.badge-new {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: var(--chef-dark);
+  color: white;
+  padding: 5px 12px;
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  z-index: 5;
+}
+
+.product-info {
+  padding: 30px;
+  border-top: 1px solid var(--chef-border);
+  flex-grow: 1;
+}
+
+.brand {
+  color: var(--chef-gold);
+  font-weight: 900;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.product-info h4 {
+  margin: 0 0 15px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--chef-dark);
+  line-height: 1.4;
+  height: 2.8em; /* Asegura alineación en títulos de 2 líneas */
+  overflow: hidden;
+}
+
+.current-price {
+  font-weight: 900;
+  font-size: 1.4rem;
+  color: var(--chef-dark);
+  font-family: 'Playfair Display', serif;
+}
+
+/* =========================================
+   BOTONES
+   ========================================= */
+.btn-gold, .btn-add {
+  background-color: var(--chef-dark);
+  color: white;
+  border: none;
+  padding: 16px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: var(--transition);
+  text-transform: uppercase;
+}
+
+.btn-add { width: 100%; margin-top: 20px; }
+
+.btn-add:hover {
+  background-color: var(--chef-gold);
+}
+
+.btn-add.disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid white;
+  color: white;
+  padding: 12px 25px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: var(--transition);
+}
+
+.btn-outline:hover {
+  background: white;
+  color: var(--chef-dark);
+}
+
+/* =========================================
+   TOAST (ESTILO GOURMET)
+   ========================================= */
+.fala-toast-v2 {
+  position: fixed;
+  top: 30px;
+  right: 30px;
+  z-index: 9999;
+  background: var(--chef-dark);
+  color: white;
+  padding: 20px 30px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.toast-icon-v2 { font-size: 1.5rem; }
+.toast-title-v2 { font-weight: 800; font-size: 0.9rem; margin: 0; }
+.toast-sub-v2 { font-size: 0.8rem; opacity: 0.8; margin: 0; }
+
+.slide-in-top {
+  animation: slideIn 0.5s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}

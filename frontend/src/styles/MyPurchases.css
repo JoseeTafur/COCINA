@@ -1,0 +1,165 @@
+/* --- Estilos Generales de la Página --- */
+.purchases-page {
+    padding: 40px 20px;
+    min-height: 90vh;
+    background-color: #f8fafc; /* Fondo gris muy claro */
+    display: flex;
+    justify-content: center;
+}
+
+.purchases-container {
+    width: 100%;
+    max-width: 1100px;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+/* --- Header --- */
+.purchases-header {
+    margin-bottom: 30px;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 20px;
+}
+
+.purchases-header h2 {
+    font-size: 1.8rem;
+    color: #1e293b;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.purchases-header p {
+    color: #64748b;
+    font-size: 1rem;
+}
+
+/* --- Tabla --- */
+.table-wrapper {
+    overflow-x: auto; /* Responsivo para móviles */
+}
+
+.purchases-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.purchases-table certain {
+    background-color: #f8fafc;
+}
+
+.purchases-table th {
+    padding: 16px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #475569;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.purchases-table td {
+    padding: 16px;
+    vertical-align: middle;
+    color: #1e293b;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.95rem;
+}
+
+.purchases-table tr:hover {
+    background-color: #f1f5f9;
+    transition: background 0.2s ease;
+}
+
+/* --- Status Pills (Estados) --- */
+.status-pill {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-block;
+    text-transform: capitalize;
+}
+
+/* Colores dinámicos según el estado */
+.status-pill.pendiente {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.status-pill.entregado, .status-pill.canjeado {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.status-pill.en-camino {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.status-pill.cancelado {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* --- Botón PDF --- */
+.btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background-color: #2563eb;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.btn-pdf:hover {
+    background-color: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+.no-doc {
+    color: #94a3b8;
+    font-style: italic;
+    font-size: 0.85rem;
+}
+
+/* --- Estados Vacíos / Carga --- */
+.no-purchases, .loading {
+    text-align: center;
+    padding: 50px;
+    color: #64748b;
+    font-size: 1.1rem;
+}
+
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+/* --- Responsividad --- */
+@media (max-width: 768px) {
+    .purchases-container {
+        padding: 15px;
+    }
+    
+    .purchases-table th, .purchases-table td {
+        padding: 12px 8px;
+        font-size: 0.85rem;
+    }
+
+    .btn-pdf {
+        padding: 6px 10px;
+        font-size: 0.75rem;
+    }
+}
