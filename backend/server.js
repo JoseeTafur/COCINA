@@ -14,6 +14,8 @@ const orderRoutes = require('./routes/orderRoutes');
 const invoicesRoutes = require('./routes/invoicesRoutes'); 
 const configRoutes = require('./routes/configRoutes'); 
 const checkoutRoutes = require('./routes/checkoutRoutes'); 
+const searchRoutes = require('./routes/searchRoutes');
+
 
 dotenv.config();
 
@@ -39,7 +41,9 @@ mongoose.connect(process.env.MONGO_URI)
 .then(() => console.log('✅ Conectó con la base de datos MongoDB.'))
 .catch((err)=> console.log('❌ Error al conectar con MongoDB:', err));
 
+
 // Registro de rutas
+app.use('/api', searchRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/users', userRoutes);
@@ -48,6 +52,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/invoices', invoicesRoutes);
 app.use('/api/config', configRoutes);
 app.use('/api/checkout', checkoutRoutes);
+
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 

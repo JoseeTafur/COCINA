@@ -1,0 +1,133 @@
+/* --- OVERLAY --- */
+.cm-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+}
+
+/* --- CARD --- */
+.cm-card {
+  background: white;
+  width: 90%;
+  max-width: 420px;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+}
+
+.animate-pop {
+  animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* --- HEADERS POR TIPO --- */
+.cm-header {
+  padding: 30px;
+  text-align: center;
+  font-size: 2.5rem;
+}
+
+.cm-header.info { background-color: #FFF9F3; color: #D4A373; border-bottom: 2px solid #E9D8C5; }
+.cm-header.danger { background-color: #FEF2F2; color: #EF4444; border-bottom: 2px solid #FEE2E2; }
+
+/* --- BODY --- */
+.cm-body {
+  padding: 30px;
+  text-align: center;
+}
+
+.cm-body h3 {
+  font-family: 'Libre Baskerville', serif;
+  color: #3E2723;
+  margin-bottom: 10px;
+  font-size: 1.4rem;
+}
+
+.cm-body p {
+  color: #8D7766;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* --- FOOTER --- */
+.cm-footer {
+  padding: 20px 30px 30px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.btn-cm-cancel {
+  padding: 12px;
+  background: #F3F4F6;
+  border: none;
+  border-radius: 8px;
+  font-weight: 800;
+  color: #6B7280;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-cm-cancel:hover { background: #E5E7EB; color: #374151; }
+
+.btn-cm-confirm {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 800;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-cm-confirm.info { background: #3E2723; }
+.btn-cm-confirm.info:hover { background: #D4A373; transform: translateY(-2px); }
+
+.btn-cm-confirm.danger { background: #EF4444; }
+.btn-cm-confirm.danger:hover { background: #DC2626; transform: translateY(-2px); }
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Dentro de ConfirmModal.css */
+
+/* Cabecera del modal para INFO (Invitación a Login) */
+.cm-header.info {
+    background-color: #FFF9F3; /* Fondo crema suave */
+    color: #D4A373;            /* Color Oro/Terracota */
+    border-bottom: 2px solid #E9D8C5;
+}
+
+.cm-icon.info {
+    /* Puedes cambiar el icono por uno de usuario si quieres */
+    font-size: 2.5rem;
+}
+
+/* El botón de confirmar para el tipo INFO */
+.btn-cm-confirm.info {
+    background-color: #3E2723; /* Espresso Profundo */
+    color: #D4A373;            /* Texto en Oro */
+    border: 1px solid #D4A373;
+}
+
+.btn-cm-confirm.info:hover {
+    background-color: #D4A373;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(212, 163, 115, 0.4);
+}
+
+/* Animación de entrada para que se sienta fluido */
+.animate-pop {
+    animation: modalPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes modalPop {
+    from { opacity: 0; transform: scale(0.85) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}

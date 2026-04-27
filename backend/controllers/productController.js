@@ -10,6 +10,23 @@ exports.getProducts = async (req, res) => {
   }
 };
 
+// GET: Obtener UN solo producto por ID
+exports.getProductById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const producto = await Product.findById(id);
+
+    if (!producto) {
+      return res.status(404).json({ message: 'Producto no encontrado en el inventario' });
+    }
+
+    res.json(producto);
+  } catch (error) {
+    res.status(500).json({ message: 'Error al recuperar el producto', error: error.message });
+  }
+};
+
+
 // POST: Crear producto con imagen y especificaciones
 exports.createProduct = async (req, res) => {
   try {

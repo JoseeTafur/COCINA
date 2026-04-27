@@ -1,130 +1,171 @@
-.auth-page {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  min-height: calc(100vh - 75px);
-  padding: 40px 20px;
-  box-sizing: border-box;
-  
-  /* --- CONFIGURACIÓN DE IMAGEN DE FONDO --- */
-  background-image: linear-gradient(
-      rgba(15, 23, 42, 0.7), /* Overlay Oscuro (Slate 900 con 70% opacidad) */
-      rgba(15, 23, 42, 0.8)
-    ), 
-    url('https://images.unsplash.com/photo-1547082299-de196ea013d6?q=80&w=2070&auto=format&fit=crop'); /* Imagen de Hardware/Setup */
-    
-  background-size: cover;      /* La imagen cubre toda la pantalla */
-  background-position: center; /* Centra la imagen */
-  background-attachment: fixed; /* Efecto Parallax (la imagen no se mueve al hacer scroll) */
+/* --- FUNDAMENTOS --- */
+.auth-root {
+    background-color: #F8F9FA;
+    background-image: linear-gradient(rgba(212, 163, 115, 0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(212, 163, 115, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px; /* Patrón de cuadrícula sutil */
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-family: 'Inter', sans-serif;
 }
 
-/* --- Mejoramos el contraste del contenedor --- */
-.auth-container {
-  width: 100%;
-  max-width: 420px;
-  background: rgba(255, 255, 255, 0.98); /* Blanco casi opaco */
-  padding: 45px;
-  border-radius: 24px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); /* Sombra más fuerte por el fondo oscuro */
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px); /* Efecto de desenfoque detrás del cuadro (Glassmorphism) */
-  animation: authSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+/* --- TARJETA DE LOGIN --- */
+.auth-card {
+    background: white;
+    width: 100%;
+    max-width: 450px;
+    border-radius: 12px;
+    border: 1px solid #E9D8C5;
+    box-shadow: 0 20px 40px rgba(62, 39, 35, 0.1);
+    overflow: hidden;
 }
 
+/* --- CABECERA (Logo & Marca) --- */
 .auth-header {
-  text-align: center; /* Centramos el texto del encabezado */
+    background: #3E2723;
+    padding: 40px 20px;
+    text-align: center;
+    color: white;
+    border-bottom: 5px solid #D4A373;
 }
 
-.auth-header h2 {
-  color: #0f172a;
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -1px;
-  margin-bottom: 8px;
+.auth-logo-space {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
 }
 
-.auth-header p {
-  color: #64748b;
-  margin-bottom: 35px;
-  font-size: 15px;
+.auth-header h1 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.8rem;
+    letter-spacing: 4px;
+    margin: 0;
 }
 
-/* --- Grupos de Input --- */
-.auth-group {
-  margin-bottom: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.auth-subtitle {
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: #D4A373;
+    text-transform: uppercase;
 }
 
-.auth-group label {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  font-weight: 700;
-  color: #475569;
-  padding-left: 4px;
+/* --- CUERPO DEL LOGIN --- */
+.auth-main {
+    padding: 40px;
 }
 
-.auth-input {
-  width: 100%;
-  padding: 14px 20px;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  background-color: #ffffff;
-  font-size: 15px;
-  color: #1e293b;
-  transition: all 0.2s ease-in-out;
+.auth-main h2 {
+    font-family: 'Libre Baskerville', serif;
+    color: #3E2723;
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+    text-align: center;
 }
 
-.auth-input:focus {
-  border-color: #3b82f6;
-  outline: none;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+.auth-main p {
+    color: #8D7766;
+    font-size: 0.85rem;
+    text-align: center;
+    margin-bottom: 30px;
 }
 
-/* --- Botón Principal --- */
-.auth-btn {
-  width: 100%;
-  background: #0f172a;
-  color: white;
-  padding: 16px;
-  border: none;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 16px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  margin-top: 10px;
+.auth-form .auth-group {
+    margin-bottom: 20px;
 }
 
-.auth-btn:hover {
-  background: #1e293b;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.2);
+.auth-form label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: #3E2723;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
 }
 
+.auth-form input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #E9D8C5;
+    border-radius: 6px;
+    background: #FDFCFB;
+    font-size: 0.95rem;
+    transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.auth-form input:focus {
+    outline: none;
+    border-color: #D4A373;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(212, 163, 115, 0.1);
+}
+
+/* BOTÓN --- */
+.auth-btn-primary {
+    width: 100%;
+    padding: 16px;
+    background: #3E2723;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.4s;
+    box-shadow: 0 4px 15px rgba(62, 39, 35, 0.2);
+}
+
+.auth-btn-primary:hover:not(:disabled) {
+    background: #D4A373;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(212, 163, 115, 0.3);
+}
+
+.auth-btn-primary:disabled {
+    background: #CCC;
+    cursor: not-allowed;
+}
+
+/* --- FOOTER --- */
 .auth-footer {
-  margin-top: 30px;
-  text-align: center;
-  font-size: 14px;
-  color: #64748b;
+    background: #F8F9FA;
+    padding: 25px;
+    text-align: center;
+    border-top: 1px solid #EEE;
+    font-size: 0.85rem;
+    color: #8D7766;
 }
 
-.auth-link {
-  color: #3b82f6;
-  font-weight: 700;
-  text-decoration: none;
-  margin-left: 5px;
+.auth-link-register {
+    display: block;
+    margin-top: 8px;
+    color: #D4A373;
+    font-weight: 800;
+    text-decoration: none;
+    transition: 0.3s;
 }
 
-.auth-link:hover {
-  text-decoration: underline;
+.auth-link-register:hover {
+    color: #3E2723;
+    text-decoration: underline;
 }
 
-/* Animación de entrada */
-@keyframes authFadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+/* ANIMACIONES --- */
+.animate-fade-in {
+    animation: authPop 0.6s ease-out forwards;
 }
+
+@keyframes authPop {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 480px) {
+    .auth-card { border-radius: 0; min-height: 100vh; max-width: none; }
+    .auth-root { padding: 0; }
+}
+

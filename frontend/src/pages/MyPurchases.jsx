@@ -9,12 +9,10 @@ const MyPurchases = () => {
 
   useEffect(() => {
     const fetchMyPurchases = async () => {
-      // 1. Obtenemos el usuario del localStorage
       const user = JSON.parse(localStorage.getItem('user'));
       
       if (user && user._id) {
         try {
-          // 2. Consultamos solo las órdenes de este ID
           const res = await axios.get(`${API_URL}/api/orders/user/${user._id}`);
           setPurchases(res.data);
         } catch (err) {
@@ -30,54 +28,96 @@ const MyPurchases = () => {
     fetchMyPurchases();
   }, []);
 
-  if (loading) return <div className="loading">Cargando tus pedidos...</div>;
+  if (loading) {
+    return (
+      <div className="mp-loader-container">
+        <div className="mp-loader"></div>
+        <p>Consultando bitácora de pedidos...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="purchases-page">
-      <div className="purchases-container">
-        <header className="purchases-header">
-          <h2>🛍️ Mis Compras</h2>
-          <p>Gestiona y rastrea tus pedidos recientes.</p>
+    <div className="mp-root animate-fade-in">
+      <div className="mp-container">
+        {/* HEADER DE SECCIÓN */}
+        <header className="mp-header">
+          <div className="mp-header-text">
+            <h1>🛍️ MIS COMPRAS</h1>
+            <p>Trazabilidad total de tus pedidos y equipamiento adquirido en KitchenPro.</p>
+          </div>
+          <div className="mp-header-stats">
+            <div className="mp-stat-box">
+              <span>{purchases.length}</span>
+              <label>Pedidos</label>
+            </div>
+          </div>
         </header>
 
-        <div className="table-wrapper">
+        {/* TABLA DE ÓRDENES */}
+        <div className="mp-card">
           {purchases.length === 0 ? (
-            <div className="no-purchases">Aún no has realizado compras.</div>
+            <div className="mp-empty">
+              <span className="mp-empty-icon">🍽️</span>
+              <h3>Aún no hay pedidos</h3>
+              <p>Tu historial de compras aparecerá aquí una vez que realices tu primer pedido.</p>
+              <a href="/productos" className="mp-btn-shop">IR A LA TIENDA</a>
+            </div>
           ) : (
-            <table className="purchases-table">
-              <thead>
-                <tr>
-                  <th>ID Pedido</th>
-                  <th>Fecha</th>
-                  <th>Total</th>
-                  <th>Estado</th>
-                  <th>Comprobante</th>
-                </tr>
-              </thead>
-              <tbody>
-  {purchases.map((order) => (
-    <tr key={order._id}>
-      <td>#ORD-{order._id.substring(18)}</td>
-      <td>{new Date(order.createdAt).toLocaleDateString()}</td>
-      <td>S/ {order.montos?.totalAmount?.toFixed(2)}</td>
-      <td>
-        <span className={`status-pill ${order.status?.toLowerCase().replace(' ', '-')}`}>
-          {order.status}
-        </span>
-      </td>
-      <td>
-        {order.comprobante?.pdfUrl ? (
-          <a href={order.comprobante.pdfUrl} target="_blank" rel="noreferrer" className="btn-pdf">
-            📄 Ver PDF
-          </a>
-        ) : (
-          <span className="no-doc">Pendiente</span>
-        )}
-      </td>
-    </tr>
-  ))}
-</tbody>
-            </table>
+            <div className="mp-table-wrapper">
+              <table className="mp-table">
+                <thead>
+                  <tr>
+                    <th>FOLIO / ID</th>
+                    <th>FECHA DE REGISTRO</th>
+                    <th>INVERSIÓN TOTAL</th>
+                    <th>ESTADO</th>
+                    <th className="txt-center">DOCUMENTO</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {purchases.map((order) => {
+                    const statusKey = order.status?.toLowerCase().replace(/\s+/g, '-');
+                    return (
+                      <tr key={order._id} className="mp-row">
+                        <td className="col-id">
+                          <code>#{order._id.substring(18).toUpperCase()}</code>
+                        </td>
+                        <td className="col-date">
+                          {new Date(order.createdAt).toLocaleDateString('es-PE', {
+                            day: '2-digit',
+                            month: 'long',
+                            year: 'numeric'
+                          })}
+                        </td>
+                        <td className="col-amount">
+                          <strong>S/ {order.montos?.totalAmount?.toFixed(2)}</strong>
+                        </td>
+                        <td className="col-status">
+                          <span className={`mp-badge ${statusKey}`}>
+                            {order.status}
+                          </span>
+                        </td>
+                        <td className="col-action txt-center">
+                          {order.comprobante?.pdfUrl ? (
+                            <a 
+                              href={order.comprobante.pdfUrl} 
+                              target="_blank" 
+                              rel="noreferrer" 
+                              className="mp-btn-pdf"
+                            >
+                              📄 DESCARGAR PDF
+                            </a>
+                          ) : (
+                            <span className="mp-pending-doc">En proceso...</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </div>

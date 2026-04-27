@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react';
 import api from '../api/axios';
 import '../styles/AdminReceipts.css';
 
+// Configuración de estados con semántica fiscal
 const STATUS_CONFIG = {
-  'Canjeado':  { label: 'Aceptado', cls: 'st-accepted' },
-  'Pendiente': { label: 'Pendiente',      cls: 'st-pending'  },
-  'Anulado':   { label: 'Anulado',        cls: 'st-void'     },
-  'Emitido':   { label: 'Procesado',      cls: 'st-issued'   },
+  'Canjeado':  { label: 'Sincronizado', cls: 'st-accepted' },
+  'Pendiente': { label: 'Pendiente',    cls: 'st-pending'  },
+  'Anulado':   { label: 'Anulado',      cls: 'st-void'     },
+  'Emitido':   { label: 'Procesado',    cls: 'st-issued'   },
 };
 
 const AdminReceipts = () => {
@@ -45,36 +46,37 @@ const AdminReceipts = () => {
   const currentInvoices = filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
   const totalPages = Math.ceil(filtered.length / itemsPerPage);
 
+  // Métricas rápidas
+  const stats = {
+    total: invoices.length,
+    sync: invoices.filter(i => i.situacion === 'Canjeado').length,
+    void: invoices.filter(i => i.situacion === 'Anulado').length
+  };
+
   return (
-    <div className="kitchen-audit-view">
-      <header className="audit-header">
-        <div className="header-info">
-          <h1>📑 Auditoría Fiscal</h1>
-          <p>Control de registros legales en servidor MySQL</p>
+    <div className="ar-root">
+      {/* CABECERA DE AUDITORÍA */}
+      <header className="ar-header">
+        <div className="ar-header-title">
+          <h1>📑 COMPROBANTES</h1>
+          <div className="ar-quick-stats">
+            <div className="stat-p">Registros: <b>{stats.total}</b></div>
+            <div className="stat-p gold">Sincronizados: <b>{stats.sync}</b></div>
+            <div className="stat-p danger">Anulados: <b>{stats.void}</b></div>
+          </div>
         </div>
         <button 
-          className={`btn-sync-circular ${loading ? 'is-spinning' : ''}`} 
+          className={`ar-btn-sync ${loading ? 'is-spinning' : ''}`} 
           onClick={fetchInvoices} 
           disabled={loading}
         >
-          <span className="sync-icon">↻</span>
+          {loading ? 'SINCRONIZANDO...' : 'REFRESCAR SERVIDOR'}
         </button>
       </header>
 
-      {/* MÉTRICAS RÁPIDAS */}
-      <div className="audit-stats-grid">
-        <div className="a-stat-card">
-          <strong>{invoices.length}</strong>
-          <span>Total Registros</span>
-        </div>
-        <div className="a-stat-card ok">
-          <strong>{invoices.filter(i => i.situacion === 'Canjeado').length}</strong>
-          <span>Sincronizados</span>
-        </div>
-      </div>
-
-      <div className="audit-toolbar">
-        <div className="search-bar-kitchen">
+      {/* TOOLBAR TÉCNICO */}
+      <div className="ar-toolbar">
+        <div className="ar-search-box">
           <input 
             type="text" 
             placeholder="Buscar por folio, cliente o DNI..." 
@@ -82,102 +84,110 @@ const AdminReceipts = () => {
             onChange={e => { setFilter(e.target.value); setCurrentPage(1); }} 
           />
         </div>
-        <div className="status-tabs">
-          {['Todos', 'Canjeado', 'Pendiente', 'Anulado'].map(s => (
-            <button 
-              key={s} 
-              className={`tab-btn ${statusFilter === s ? 'active' : ''}`} 
-              onClick={() => { setStatus(s); setCurrentPage(1); }}
-            >
-              {s}
-            </button>
-          ))}
+
+        <div className="ar-tabs-box">
+          <span className="ar-tab-label">FILTRAR ESTADO:</span>
+          <div className="ar-tab-group">
+            {['Todos', 'Canjeado', 'Pendiente', 'Anulado'].map(s => (
+              <button 
+                key={s} 
+                className={`ar-tab-btn ${statusFilter === s ? 'active' : ''}`} 
+                onClick={() => { setStatus(s); setCurrentPage(1); }}
+              >
+                {s === 'Canjeado' ? 'Sincronizado' : s}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      <div className="audit-table-wrapper">
+      {/* VIEWPORT DE DATOS */}
+      <div className="ar-viewport">
         {loading ? (
-          <div className="audit-loader">Accediendo a la base de datos relacional...</div>
+          <div className="ar-loader">Accediendo al servidor relacional MySQL...</div>
         ) : (
-          <table className="kitchen-table-pro">
-            <thead>
-              <tr>
-                <th style={{ width: '15%' }}>Serie / Folio</th>
-                <th style={{ width: '25%' }}>Receptor</th>
-                <th style={{ width: '15%' }}>Fecha</th>
-                <th style={{ width: '15%' }}>Estado</th>
-                <th style={{ width: '25%', textAlign: 'center' }}>Documentos Electrónicos</th>
-                <th style={{ width: '5%' }}></th>
-              </tr>
-            </thead>
-            <tbody>
-              {currentInvoices.map(inv => {
-                const st = STATUS_CONFIG[inv.situacion] || { label: inv.situacion, cls: '' };
-                const isOpen = expandedId === inv.id;
-                return (
-                  <React.Fragment key={inv.id}>
-                    <tr className={`audit-row ${isOpen ? 'active' : ''}`}>
-                      <td className="td-folio"><code>{inv.codigo_unico}</code></td>
-                      <td className="td-client">
-                        <div className="client-box">
-                          <span className="c-name">{inv.cliente_nombre}</span>
-                          <span className="c-doc">{inv.cliente_documento}</span>
-                        </div>
-                      </td>
-                      <td className="td-date">
-                        {new Date(inv.fecha).toLocaleDateString('es-PE')}
-                      </td>
-                      <td className="td-status">
-                        <span className={`pill-status ${st.cls}`}>{st.label}</span>
-                      </td>
-                      <td className="td-docs">
-                        <div className="doc-btn-group">
-                          {inv.pdf_a4 && <a href={inv.pdf_a4} target="_blank" rel="noreferrer" className="doc-link l-pdf">PDF</a>}
-                          {inv.pdf_ticket && <a href={inv.pdf_ticket} target="_blank" rel="noreferrer" className="doc-link l-ticket">Ticket</a>}
-                          {inv.xml_firmado && <a href={inv.xml_firmado} target="_blank" rel="noreferrer" className="doc-link l-xml">XML</a>}
-                        </div>
-                      </td>
-                      <td className="td-action">
-                        <button className="expand-trigger" onClick={() => setExpandedId(isOpen ? null : inv.id)}>
-                          {isOpen ? '▲' : '▼'}
-                        </button>
-                      </td>
-                    </tr>
-
-                    {isOpen && (
-                      <tr className="expansion-row">
-                        <td colSpan="6">
-                          <div className="expansion-inner">
-                            <div className="exp-grid">
-                              <div className="exp-col">
-                                <h5>📍 Localización Fiscal</h5>
-                                <p><strong>Dirección:</strong> {inv.cliente_direccion || 'No especificada'}</p>
-                                <p><strong>Medio de Pago:</strong> {inv.medio_pago}</p>
-                              </div>
-                              <div className="exp-col">
-                                <h5>🔑 Trazabilidad</h5>
-                                <p><strong>ID Interno:</strong> <code>{inv.id}</code></p>
-                                <p><strong>ID MongoDB:</strong> <code>{inv.orden_id_mongo}</code></p>
-                              </div>
-                            </div>
+          <div className="ar-table-container">
+            <table className="ar-table">
+              <thead>
+                <tr>
+                  <th>SERIE / FOLIO</th>
+                  <th>RECEPTOR</th>
+                  <th>FECHA EMISIÓN</th>
+                  <th>ESTADO</th>
+                  <th style={{ textAlign: 'center' }}>COMPROBANTES</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {currentInvoices.map(inv => {
+                  const st = STATUS_CONFIG[inv.situacion] || { label: inv.situacion, cls: '' };
+                  const isOpen = expandedId === inv.id;
+                  return (
+                    <React.Fragment key={inv.id}>
+                      <tr className={`ar-row ${isOpen ? 'active' : ''}`}>
+                        <td className="ar-td-folio"><code>{inv.codigo_unico}</code></td>
+                        <td className="ar-td-client">
+                          <div className="client-info">
+                            <strong>{inv.cliente_nombre}</strong>
+                            <small>{inv.cliente_documento}</small>
                           </div>
                         </td>
+                        <td className="ar-td-date">
+                          {new Date(inv.fecha).toLocaleDateString('es-PE')}
+                        </td>
+                        <td className="ar-td-status">
+                          <span className={`ar-pill ${st.cls}`}>{st.label}</span>
+                        </td>
+                        <td className="ar-td-docs">
+                          <div className="ar-doc-links">
+                            {inv.pdf_a4 && <a href={inv.pdf_a4} target="_blank" rel="noreferrer" className="doc-btn pdf">PDF</a>}
+                            {inv.pdf_ticket && <a href={inv.pdf_ticket} target="_blank" rel="noreferrer" className="doc-btn ticket">TICKET</a>}
+                            {inv.xml_firmado && <a href={inv.xml_firmado} target="_blank" rel="noreferrer" className="doc-btn xml">XML</a>}
+                          </div>
+                        </td>
+                        <td className="ar-td-action">
+                          <button className={`ar-expand-btn ${isOpen ? 'open' : ''}`} onClick={() => setExpandedId(isOpen ? null : inv.id)}>
+                            ▼
+                          </button>
+                        </td>
                       </tr>
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </tbody>
-          </table>
+
+                      {isOpen && (
+                        <tr className="ar-expansion">
+                          <td colSpan="6">
+                            <div className="ar-expansion-content animate-fade">
+                              <div className="exp-grid">
+                                <div className="exp-item">
+                                  <h4>📍 Datos de Facturación</h4>
+                                  <p><b>Dirección:</b> {inv.cliente_direccion || 'No registrada'}</p>
+                                  <p><b>Medio de Pago:</b> {inv.medio_pago}</p>
+                                </div>
+                                <div className="exp-item">
+                                  <h4>🔑 Trazabilidad de Bases de Datos</h4>
+                                  <p><b>MySQL ID:</b> <code>{inv.id}</code></p>
+                                  <p><b>MongoDB Link:</b> <code>{inv.orden_id_mongo}</code></p>
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
+      {/* PAGINACIÓN */}
       {totalPages > 1 && (
-        <div className="audit-pagination">
-          <button disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}>Anterior</button>
-          <span className="page-info">Página {currentPage} de {totalPages}</span>
-          <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)}>Siguiente</button>
-        </div>
+        <footer className="ar-pagination">
+          <button disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}>← Anterior</button>
+          <span className="ar-page-info">Registro {currentPage} de {totalPages}</span>
+          <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)}>Siguiente →</button>
+        </footer>
       )}
     </div>
   );

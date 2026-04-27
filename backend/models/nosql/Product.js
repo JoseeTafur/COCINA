@@ -12,7 +12,7 @@ const productSchema = new mongoose.Schema({
   categoria: { 
     type: String, 
     required: true,
-    enum: ['menaje', 'cuchilleria', 'electrohogar', 'reposteria', 'utensilios', 'cristaleria'],
+    enum: ['menaje', 'cuchillería', 'electrohogar', 'repostería', 'utensilios', 'cristalería'],
     trim: true 
   },
   marca: { type: String, required: true }, // Ej: Oster, Tramontina, Imusa

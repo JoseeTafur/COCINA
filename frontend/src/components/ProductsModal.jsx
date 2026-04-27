@@ -15,21 +15,8 @@ const ProductsModal = ({ isOpen, onClose, onSuccess, product }) => {
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
 
-  // --- CATEGORÍAS UNIFICADAS (Deben coincidir con tu Enum de MongoDB) ---
-  const categoriasKitchen = [
-    'Menaje', 
-    'Cuchillería', 
-    'Electrohogar', 
-    'Repostería', 
-    'Utensilios', 
-    'Cristalería'
-  ];
-
-  const marcasKitchen = [
-    'Tramontina', 'Oster', 'Finezza', 'Record', 'Pyrex', 'KitchenAid', 'Bosch', 
-    'Imusa', 'Magefesa', 'Ilko', 'Faberware', 'Victorinox', 'Rubbermaid'
-  ].sort(); 
-  // ---------------------------------------------------------------------
+  const categoriasKitchen = ['Menaje', 'Cuchillería', 'Electrohogar', 'Repostería', 'Utensilios', 'Cristalería'];
+  const marcasKitchen = ['Tramontina', 'Oster', 'Finezza', 'Record', 'Pyrex', 'KitchenAid', 'Bosch', 'Imusa', 'Magefesa', 'Ilko', 'Faberware', 'Victorinox', 'Rubbermaid'].sort();
 
   useEffect(() => {
     if (product) {
@@ -44,15 +31,7 @@ const ProductsModal = ({ isOpen, onClose, onSuccess, product }) => {
       });
       setPreview(product.imagenUrl ? `http://localhost:3000${product.imagenUrl}` : null);
     } else {
-      setFormData({ 
-        nombre: '', 
-        categoria: 'Menaje', 
-        precio: '', 
-        stock: '', 
-        marca: '', 
-        otraMarca: '', 
-        descripcion: '' 
-      });
+      setFormData({ nombre: '', categoria: 'Menaje', precio: '', stock: '', marca: '', otraMarca: '', descripcion: '' });
       setPreview(null);
       setImage(null);
     }
@@ -105,85 +84,97 @@ const ProductsModal = ({ isOpen, onClose, onSuccess, product }) => {
 
   return (
     <div className="pm-overlay">
-      <div className="pm-container">
-        <header className="pm-header">
-          <h2>{product ? '📝 Editar Suministro' : '👨‍🍳 Registro de Equipo Gastronómico'}</h2>
-          <button className="pm-close-btn" onClick={onClose}>&times;</button>
+      <div className="pm-modal-card animate-slide-up">
+        <header className="pm-modal-header">
+          <div className="header-title">
+            <span className="header-icon">{product ? '📝' : '👨‍🍳'}</span>
+            <div>
+              <h2>{product ? 'Editar Suministro' : 'Nuevo Equipo Gastronómico'}</h2>
+              <p>Gestiona los detalles técnicos del inventario</p>
+            </div>
+          </div>
+          <button className="pm-close-x" onClick={onClose}>&times;</button>
         </header>
 
-        <form onSubmit={handleSubmit} className="pm-grid-body">
-          <div className="pm-form-section">
-            <div className="pm-group">
-              <label>Descripción del Producto / Modelo</label>
-              <input 
-                className="pm-input" 
-                name="nombre" 
-                value={formData.nombre} 
-                onChange={handleChange} 
-                required 
-                placeholder="Ej. Juego de Ollas de Acero Quirúrgico 12pzs" 
-              />
+        <form onSubmit={handleSubmit} className="pm-main-form">
+          <div className="pm-form-grid">
+            
+            {/* COLUMNA IZQUIERDA: DATOS */}
+            <div className="pm-col-data">
+              <div className="pm-field">
+                <label>Nombre del Producto / Modelo</label>
+                <input type="text" name="nombre" value={formData.nombre} onChange={handleChange} required placeholder="Ej. Batería de Cocina Triple Fondo" />
+              </div>
+
+              <div className="pm-field-row">
+                <div className="pm-field">
+                  <label>Marca</label>
+                  <select name="marca" value={formData.marca} onChange={handleChange} required>
+                    <option value="">Seleccionar...</option>
+                    {marcasKitchen.map(m => <option key={m} value={m}>{m}</option>)}
+                    <option value="OTRA">Otra (Especificar)</option>
+                  </select>
+                </div>
+                <div className="pm-field">
+                  <label>Categoría</label>
+                  <select name="categoria" value={formData.categoria} onChange={handleChange} required>
+                    {categoriasKitchen.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              {formData.marca === 'OTRA' && (
+                <div className="pm-field pm-fade-in">
+                  <label>Especificar Nueva Marca</label>
+                  <input type="text" name="otraMarca" value={formData.otraMarca} onChange={handleChange} required />
+                </div>
+              )}
+
+              <div className="pm-field-row">
+                <div className="pm-field">
+                  <label>Precio Unitario (S/)</label>
+                  <input type="number" step="0.01" name="precio" value={formData.precio} onChange={handleChange} required />
+                </div>
+                <div className="pm-field">
+                  <label>Stock Actual</label>
+                  <input type="number" name="stock" value={formData.stock} onChange={handleChange} required />
+                </div>
+              </div>
+
+              <div className="pm-field">
+                <label>Ficha Técnica / Notas del Chef</label>
+                <textarea name="descripcion" value={formData.descripcion} onChange={handleChange} rows="4" placeholder="Material, dimensiones, cuidados especiales..."></textarea>
+              </div>
             </div>
 
-            <div className="pm-row">
-              <div className="pm-group">
-                <label>Marca / Fabricante</label>
-                <select className="pm-input" name="marca" value={formData.marca} onChange={handleChange} required>
-                  <option value="">Seleccionar fabricante...</option>
-                  {marcasKitchen.map(m => <option key={m} value={m}>{m}</option>)}
-                  <option value="OTRA">Otra (Especificar)...</option>
-                </select>
+            {/* COLUMNA DERECHA: IMAGEN */}
+            <div className="pm-col-image">
+              <label>Fotografía del Producto</label>
+              <div className="pm-upload-container">
+                <div className="pm-preview-box">
+                  {preview ? (
+                    <img src={preview} alt="Vista previa" className="pm-img-full" />
+                  ) : (
+                    <div className="pm-placeholder">
+                      <span className="placeholder-icon">🖼️</span>
+                      <p>Sin imagen seleccionada</p>
+                    </div>
+                  )}
+                </div>
+                <input type="file" id="pdp-upload" onChange={handleImageChange} hidden />
+                <label htmlFor="pdp-upload" className="pm-upload-trigger">
+                  {preview ? 'Cambiar Imagen' : 'Subir Imagen'}
+                </label>
+                <p className="pm-help-text">Formatos sugeridos: JPG, PNG. Máx 2MB.</p>
               </div>
-              <div className="pm-group">
-                <label>Categoría de Almacén</label>
-                <select className="pm-input" name="categoria" value={formData.categoria} onChange={handleChange} required>
-                  {categoriasKitchen.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-            </div>
-
-            {formData.marca === 'OTRA' && (
-              <div className="pm-group pm-animate-fade">
-                <label>Nombre de Marca Nueva</label>
-                <input className="pm-input" name="otraMarca" value={formData.otraMarca} onChange={handleChange} required placeholder="Ingrese la marca del proveedor" />
-              </div>
-            )}
-
-            <div className="pm-row">
-              <div className="pm-group">
-                <label>Precio Unitario (S/)</label>
-                <input className="pm-input" type="number" step="0.01" name="precio" value={formData.precio} onChange={handleChange} required />
-              </div>
-              <div className="pm-group">
-                <label>Stock Disponible</label>
-                <input className="pm-input" type="number" name="stock" value={formData.stock} onChange={handleChange} required />
-              </div>
-            </div>
-
-            <div className="pm-group">
-              <label>Ficha Técnica / Especificaciones</label>
-              <textarea 
-                className="pm-textarea" 
-                name="descripcion" 
-                value={formData.descripcion} 
-                onChange={handleChange} 
-                rows="4"
-                placeholder="Detalla material, litraje, tipo de mango, etc..."
-              ></textarea>
             </div>
           </div>
 
-          <div className="pm-image-section">
-            <div className="pm-dropzone">
-              {preview ? <img src={preview} alt="preview" className="pm-img" /> : <div className="pm-icon">🍳</div>}
-              <input type="file" onChange={handleImageChange} id="file-p" hidden />
-              <label htmlFor="file-p" className="pm-upload-btn">Actualizar Fotografía</label>
-            </div>
-          </div>
-
-          <footer className="pm-footer">
-            <button type="button" className="pm-btn-cancel" onClick={onClose}>Descartar</button>
-            <button type="submit" className="pm-btn-save">{product ? 'Actualizar Ficha' : 'Ingresar a Inventario'}</button>
+          <footer className="pm-modal-footer">
+            <button type="button" className="pm-btn-secondary" onClick={onClose}>Cancelar</button>
+            <button type="submit" className="pm-btn-primary">
+              {product ? 'Guardar Cambios' : 'Registrar Producto'}
+            </button>
           </footer>
         </form>
       </div>

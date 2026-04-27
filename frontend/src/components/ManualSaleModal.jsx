@@ -1,22 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/axios';
+import StatusModal from './StatusModal';
 import '../styles/ManualSaleModal.css';
 
 const ManualSaleModal = ({ isOpen, onClose, onSuccess }) => {
   const [allProducts, setAllProducts] = useState([]); 
   const [cartItems, setCartItems] = useState([]); 
   const [searchTerm, setSearchTerm] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('Todos');
+  const [activeTab, setActiveTab] = useState('Todos');
   const [loading, setLoading] = useState(false);
   const API_URL = "http://localhost:3000";
 
-  // ── ESTADOS DEL CLIENTE (NUEVO) ──
+  // Datos Cliente
   const [documento, setDocumento] = useState('');
   const [nombreCliente, setNombreCliente] = useState('');
   const [direccion, setDireccion] = useState('');
+  const [emailCliente, setEmailCliente] = useState(''); 
   const [isConsulting, setIsConsulting] = useState(false);
 
-  // Cargar catálogo al abrir el modal
+  const [status, setStatus] = useState({ isOpen: false, title: '', message: '', type: 'success' });
+
   useEffect(() => {
     if (isOpen) {
       const loadProducts = async () => {
@@ -24,11 +27,8 @@ const ManualSaleModal = ({ isOpen, onClose, onSuccess }) => {
         try {
           const res = await api.get('/products');
           setAllProducts(res.data);
-        } catch (err) {
-          console.error("Error al cargar catálogo:", err);
-        } finally {
-          setLoading(false);
-        }
+        } catch (err) { console.error(err); }
+        finally { setLoading(false); }
       };
       loadProducts();
     }
@@ -36,17 +36,17 @@ const ManualSaleModal = ({ isOpen, onClose, onSuccess }) => {
 
   if (!isOpen) return null;
 
-  // ── LÓGICA DE FILTRADO DE PRODUCTOS ──
   const categories = ['Todos', ...new Set(allProducts.map(p => p.categoria))];
+
   const displayedProducts = allProducts.filter(p => {
     const matchesText = p.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                       p.marca?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCat = categoryFilter === 'Todos' || p.categoria === categoryFilter;
-    return matchesText && matchesCat;
+                         p.marca?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesTab = activeTab === 'Todos' || p.categoria === activeTab;
+    return matchesText && matchesTab;
   });
 
-  // ── GESTIÓN DEL CARRITO ──
   const addToCart = (product) => {
+    if (product.stock <= 0) return;
     const exists = cartItems.find(i => i._id === product._id);
     if (exists) {
       updateQuantity(product._id, 1);
@@ -56,55 +56,42 @@ const ManualSaleModal = ({ isOpen, onClose, onSuccess }) => {
   };
 
   const updateQuantity = (id, delta) => {
-    setCartItems(cartItems.map(item => 
-      item._id === id ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item
-    ));
+    setCartItems(cartItems.map(item => {
+      if (item._id === id) {
+        const newQty = item.quantity + delta;
+        return { ...item, quantity: Math.min(Math.max(1, newQty), item.stock) };
+      }
+      return item;
+    }));
   };
+
   const removeFromCart = (id) => setCartItems(cartItems.filter(i => i._id !== id));
 
-  // ── LÓGICA DE BÚSQUEDA DE CLIENTE (DNI/RUC) ──
   const handleDocumentoChange = async (e) => {
-    let val = e.target.value.replace(/\D/g, ''); // Solo números
+    let val = e.target.value.replace(/\D/g, '');
     setDocumento(val);
-
     if (val.length === 8 || val.length === 11) {
       setIsConsulting(true);
       const tipo = val.length === 8 ? 'dni' : 'ruc';
-      
       try {
         const res = await api.get(`/consultar/${tipo}/${val}`);
         if (res.data.success) {
           const d = res.data.data;
-          const nombre = tipo === 'dni' 
-            ? `${d.nombres} ${d.ape_paterno} ${d.ape_materno}` 
-            : (d.razon_social || d.nombre_o_razon_social);
-          
-          setNombreCliente(nombre);
+          setNombreCliente(tipo === 'dni' ? `${d.nombres} ${d.ape_paterno} ${d.ape_materno}` : (d.razon_social || d.nombre_o_razon_social));
           if (tipo === 'ruc' && d.direccion) setDireccion(d.direccion);
         }
-      } catch (err) {
-        setNombreCliente("Documento no encontrado o servidor ocupado");
-      } finally {
-        setIsConsulting(false);
-      }
+      } catch (err) { setNombreCliente("No encontrado"); }
+      finally { setIsConsulting(false); }
     }
   };
 
-const total = cartItems.reduce((acc, i) => acc + (i.precio * i.quantity), 0);
-  
-  // La 'base' o subtotal se halla dividiendo entre 1.18
+  const total = cartItems.reduce((acc, i) => acc + (i.precio * i.quantity), 0);
   const subtotalBase = total / 1.18;
-  
-  // El IGV es la diferencia
   const igvCalculado = total - subtotalBase;
 
-  
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (cartItems.length === 0) return alert("Debes añadir al menos un producto.");
-    if (!nombreCliente || nombreCliente === "Documento no encontrado o servidor ocupado") {
-        return alert("Por favor, ingresa un cliente válido.");
-    }
+    if (cartItems.length === 0) return setStatus({ isOpen: true, title: 'Error', message: 'Selecciona al menos un producto', type: 'error' });
 
     try {
       const payload = {
@@ -112,8 +99,9 @@ const total = cartItems.reduce((acc, i) => acc + (i.precio * i.quantity), 0);
         cliente: {
           nombre: nombreCliente,
           numDoc: documento,
-          direccion: direccion || 'Compra presencial en local',
-          tipoDoc: documento.length === 11 ? '01' : '03' // 01=RUC, 03=DNI
+          direccion: direccion || 'Venta presencial',
+          email: emailCliente, 
+          tipoDoc: documento.length === 11 ? '01' : '03'
         },
         envio: 0,
         pago: { metodo: 'Contado' }
@@ -121,61 +109,72 @@ const total = cartItems.reduce((acc, i) => acc + (i.precio * i.quantity), 0);
 
       const res = await api.post('/orders', payload);
       if (res.data.success) {
-        alert("✅ Nota de Venta registrada con éxito");
-        setCartItems([]);
-        setDocumento(''); setNombreCliente(''); setDireccion('');
-        onSuccess(); 
-        onClose();
+        setStatus({ isOpen: true, title: 'Venta Exitosa', message: 'Orden registrada correctamente.', type: 'success' });
+        setCartItems([]); setDocumento(''); setNombreCliente(''); setDireccion(''); setEmailCliente('');
+        onSuccess();
       }
-    } catch (err) {
-      alert("Error: " + (err.response?.data?.message || "No se pudo registrar la venta"));
-    }
+    } catch (err) { setStatus({ isOpen: true, title: 'Error', message: 'Fallo en la operación', type: 'error' }); }
   };
 
   return (
     <div className="msm-overlay">
-      <div className="msm-container pos-layout">
-        <header className="msm-header">
-          <div className="header-info">
-            <h2>🛒 Terminal de Venta Manual</h2>
-            <span className="badge-mode">Modo Administrador</span>
+      <div className="msm-modal-card">
+        <header className="msm-modal-header">
+          <div className="header-info-flex">
+            <span className="header-icon-pos">🛒</span>
+            <div>
+              <h2>Punto de Venta Profesional</h2>
+              <p>Facturación directa y control de inventario KitchenPro</p>
+            </div>
           </div>
-          <button className="msm-close-btn" onClick={onClose}>✕</button>
+          <button className="msm-close-x" onClick={onClose}>&times;</button>
         </header>
 
-        <div className="msm-main-content">
-          
-          {/* CATÁLOGO VISUAL (IGUAL QUE ANTES) */}
-          <section className="msm-catalog">
+        <div className="msm-main-layout">
+          <section className="msm-catalog-section">
             <div className="msm-search-bar">
-              <div className="input-with-icon">
-                <input 
-                  type="text" 
-                  placeholder="Buscar por modelo o marca..." 
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-                <span className="icon">🔍</span>
-              </div>
-              <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-                {categories.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
+              <input 
+                type="text" 
+                placeholder="🔍 Buscar por artículo, marca o fabricante..." 
+                value={searchTerm} 
+                onChange={(e) => setSearchTerm(e.target.value)} 
+              />
             </div>
 
-            <div className="msm-grid">
-              {loading ? (
-                <div className="msm-loader">Cargando productos...</div>
-              ) : displayedProducts.map(p => (
-                <div key={p._id} className="msm-card" onClick={() => addToCart(p)}>
-                  <div className="msm-card-img">
-                    <img src={p.imagenUrl ? `${API_URL}${p.imagenUrl}` : 'https://via.placeholder.com/150'} alt={p.nombre} />
+            <div className="msm-tabs-container">
+              {categories.map(cat => (
+                <button 
+                  key={cat} 
+                  className={`msm-tab-btn ${activeTab === cat ? 'active' : ''}`}
+                  onClick={() => setActiveTab(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="msm-grid-container">
+              {displayedProducts.map(p => (
+                <div key={p._id} className={`msm-product-card ${p.stock <= 0 ? 'out' : ''}`} onClick={() => addToCart(p)}>
+                  <div className="p-img-area">
+                    <img src={p.imagenUrl ? `${API_URL}${p.imagenUrl}` : '/placeholder.png'} alt={p.nombre} />
+                    {p.stock > 0 && p.stock < 10 ? (
+                      <span className="p-stock-warn">Bajo Stock</span>
+                    ) : p.stock > 0 ? (
+                      <span className="p-stock-badge">En Stock</span>
+                    ) : (
+                      <span className="p-stock-badge empty">Agotado</span>
+                    )}
                   </div>
-                  <div className="msm-card-info">
-                    <span className="brand">{p.marca}</span>
-                    <p className="name">{p.nombre}</p>
-                    <div className="price-row">
-                      <span className="price">S/ {p.precio.toFixed(2)}</span>
-                      <span className={`stock ${p.stock < 5 ? 'low' : ''}`}>Stock: {p.stock}</span>
+                  <div className="p-content-area">
+                    <span className="p-brand">{p.marca}</span>
+                    <h3 className="p-name">{p.nombre}</h3>
+                    <div className="p-footer">
+                      <div className="p-price-box">
+                        <small>S/</small>
+                        <span>{p.precio.toFixed(2)}</span>
+                      </div>
+                      <div className="p-stock-info">Disp: {p.stock}</div>
                     </div>
                   </div>
                 </div>
@@ -183,97 +182,70 @@ const total = cartItems.reduce((acc, i) => acc + (i.precio * i.quantity), 0);
             </div>
           </section>
 
-          {/* CHECKOUT: AHORA CON BUSCADOR RENIEC/SUNAT */}
-          <aside className="msm-sidebar">
-            <form onSubmit={handleSubmit} className="msm-form">
-              <h3>Detalle del Pedido</h3>
-              
-              <div className="msm-cart-list">
-                {cartItems.length === 0 ? (
-                  <div className="empty-cart">Selecciona productos del catálogo</div>
-                ) : cartItems.map(item => (
-                  <div key={item._id} className="msm-cart-item">
-                    <div className="item-main">
-                      <strong>{item.nombre}</strong>
-                      <span>S/ {(item.precio * item.quantity).toFixed(2)}</span>
-                    </div>
-                    <div className="item-actions">
-                      <div className="qty-btns">
-                        <button type="button" onClick={() => updateQuantity(item._id, -1)}>−</button>
-                        <span>{item.quantity}</span>
-                        <button type="button" onClick={() => updateQuantity(item._id, 1)}>+</button>
+          <aside className="msm-checkout-section">
+            <form onSubmit={handleSubmit} className="msm-pos-form">
+              <div className="msm-cart-container">
+                <h4 className="msm-aside-title">Detalle del Pedido</h4>
+                {/* AREA CON SCROLL OBLIGATORIO */}
+                <div className="cart-items-scroll">
+                  {cartItems.length === 0 ? (
+                    <div className="cart-empty-msg">Seleccione productos para facturar</div>
+                  ) : (
+                    cartItems.map(item => (
+                      <div key={item._id} className="cart-item-row">
+                        <div className="cart-info">
+                          <strong title={item.nombre}>{item.nombre}</strong>
+                          <small>S/ {item.precio.toFixed(2)}</small>
+                        </div>
+                        <div className="cart-controls">
+                          <div className="qty-box">
+                            <button type="button" onClick={() => updateQuantity(item._id, -1)}>−</button>
+                            <span>{item.quantity}</span>
+                            <button type="button" onClick={() => updateQuantity(item._id, 1)}>+</button>
+                          </div>
+                          <button type="button" className="btn-del" onClick={() => removeFromCart(item._id)}>✕</button>
+                        </div>
                       </div>
-                      <button type="button" className="btn-remove" onClick={() => removeFromCart(item._id)}>🗑️</button>
-                    </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <div className="msm-bottom-form">
+                <div className="msm-client-data">
+                  <div className="data-head">
+                    <label>DATOS DEL CLIENTE</label>
+                    <span className={documento.length === 11 ? 'tag ruc' : 'tag dni'}>
+                      {documento.length === 11 ? 'FACTURA' : 'BOLETA'}
+                    </span>
                   </div>
-                ))}
-              </div>
-
-              {/* NUEVA SECCIÓN DE CLIENTE INTEGRADA */}
-              <div className="msm-client-data">
-                <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-                    <h4>Información del Cliente</h4>
-                    {documento.length === 11 ? <span style={{fontSize: '11px', color: '#38bdf8', fontWeight: 'bold'}}>FACTURA</span> : <span style={{fontSize: '11px', color: '#10b981', fontWeight: 'bold'}}>BOLETA</span>}
+                  <div className="input-search-container">
+                    <input type="text" placeholder="DNI o RUC..." maxLength="11" value={documento} onChange={handleDocumentoChange} required />
+                  </div>
+                  <input type="text" placeholder="Nombres / Razón Social" value={nombreCliente} readOnly className="readonly-input" required />
+                  <input type="email" placeholder="Email (Opcional)" value={emailCliente} onChange={(e) => setEmailCliente(e.target.value)} />
+                  {documento.length === 11 && (
+                    <input type="text" placeholder="Dirección Fiscal" value={direccion} onChange={e => setDireccion(e.target.value)} required />
+                  )}
                 </div>
-                
-                <div style={{ position: 'relative' }}>
-                  <input 
-                    type="text" 
-                    placeholder="Escribe DNI o RUC..." 
-                    maxLength="11" 
-                    required 
-                    value={documento} 
-                    onChange={handleDocumentoChange}
-                    style={{ paddingRight: '30px' }}
-                  />
-                  {isConsulting && <span style={{ position: 'absolute', right: '10px', top: '10px', fontSize: '12px', color: '#64748b' }}>⏳</span>}
+
+                <div className="msm-totals-box">
+                  <div className="t-row"><span>Base Gravada</span> <span>S/ {subtotalBase.toFixed(2)}</span></div>
+                  <div className="t-row"><span>IGV (18%)</span> <span>S/ {igvCalculado.toFixed(2)}</span></div>
+                  <div className="t-row total"><span>TOTAL</span> <span>S/ {total.toFixed(2)}</span></div>
                 </div>
-                
-                <input 
-                  type="text" 
-                  placeholder="Nombre / Razón Social" 
-                  required 
-                  value={nombreCliente} 
-                  onChange={e => setNombreCliente(e.target.value)}
-                  style={{ backgroundColor: isConsulting ? '#f1f5f9' : 'white' }}
-                />
-                
-                {documento.length === 11 && (
-                    <input 
-                      type="text" 
-                      placeholder="Dirección Fiscal" 
-                      value={direccion} 
-                      onChange={e => setDireccion(e.target.value)}
-                    />
-                )}
+
+                <button type="submit" className="btn-confirm-pos">REGISTRAR VENTA ⚡</button>
               </div>
-
-              <div className="msm-summary">
-  {/* El subtotal ahora muestra el monto sin el 18% */}
-  <div className="s-row">
-    <span>Base Gravada</span> 
-    <span>S/ {subtotalBase.toFixed(2)}</span>
-  </div>
-  
-  <div className="s-row">
-    <span>IGV (18%)</span> 
-    <span>S/ {igvCalculado.toFixed(2)}</span>
-  </div>
-  
-  {/* El Total coincide con lo que el cliente ve en las etiquetas de los productos */}
-  <div className="s-row total">
-    <span>TOTAL A PAGAR</span> 
-    <span>S/ {total.toFixed(2)}</span>
-  </div>
-</div>
-
-              <button type="submit" className="btn-submit-order">
-                💾 Registrar Nota de Venta
-              </button>
             </form>
           </aside>
         </div>
       </div>
+
+      <StatusModal 
+        isOpen={status.isOpen} title={status.title} message={status.message} type={status.type} 
+        onClose={() => { setStatus({...status, isOpen: false}); if(status.type==='success') onClose(); }} 
+      />
     </div>
   );
 };

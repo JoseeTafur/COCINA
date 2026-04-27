@@ -1,165 +1,220 @@
-/* --- Estilos Generales de la Página --- */
-.purchases-page {
-    padding: 40px 20px;
-    min-height: 90vh;
-    background-color: #f8fafc; /* Fondo gris muy claro */
-    display: flex;
-    justify-content: center;
+/* --- RAÍZ --- */
+.mp-root {
+  background-color: #F8F9FA;
+  min-height: 100vh;
+  padding: 60px 20px;
+  font-family: 'Inter', sans-serif;
 }
 
-.purchases-container {
-    width: 100%;
-    max-width: 1100px;
-    background: #ffffff;
-    padding: 30px;
-    border-radius: 16px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+.mp-container {
+  max-width: 1100px;
+  margin: 0 auto;
 }
 
-/* --- Header --- */
-.purchases-header {
-    margin-bottom: 30px;
-    border-bottom: 2px solid #f1f5f9;
-    padding-bottom: 20px;
+/* --- HEADER --- */
+.mp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 40px;
+  border-bottom: 2px solid #E9D8C5;
+  padding-bottom: 20px;
 }
 
-.purchases-header h2 {
-    font-size: 1.8rem;
-    color: #1e293b;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.mp-header-text h1 {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.8rem;
+  color: #3E2723;
+  letter-spacing: 2px;
+  margin: 0;
 }
 
-.purchases-header p {
-    color: #64748b;
-    font-size: 1rem;
+.mp-header-text p {
+  color: #8D7766;
+  font-size: 0.95rem;
+  margin-top: 5px;
 }
 
-/* --- Tabla --- */
-.table-wrapper {
-    overflow-x: auto; /* Responsivo para móviles */
+.mp-stat-box {
+  background: #3E2723;
+  color: white;
+  padding: 10px 25px;
+  border-radius: 8px;
+  text-align: center;
+  border-bottom: 4px solid #D4A373;
 }
 
-.purchases-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
+.mp-stat-box span {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #D4A373;
 }
 
-.purchases-table certain {
-    background-color: #f8fafc;
+.mp-stat-box label {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
-.purchases-table th {
-    padding: 16px;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #475569;
-    border-bottom: 2px solid #e2e8f0;
+/* --- TABLA CARD --- */
+.mp-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+  overflow: hidden;
+  border: 1px solid #E9D8C5;
 }
 
-.purchases-table td {
-    padding: 16px;
-    vertical-align: middle;
-    color: #1e293b;
-    border-bottom: 1px solid #f1f5f9;
-    font-size: 0.95rem;
+.mp-table-wrapper {
+  overflow-x: auto;
 }
 
-.purchases-table tr:hover {
-    background-color: #f1f5f9;
-    transition: background 0.2s ease;
+.mp-table {
+  width: 100%;
+  border-collapse: collapse;
 }
 
-/* --- Status Pills (Estados) --- */
-.status-pill {
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    display: inline-block;
-    text-transform: capitalize;
+.mp-table th {
+  background: #FFF9F3;
+  padding: 18px 25px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #8D7766;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
-/* Colores dinámicos según el estado */
-.status-pill.pendiente {
-    background-color: #fef3c7;
-    color: #92400e;
+.mp-row {
+  border-bottom: 1px solid #F1F1F1;
+  transition: 0.2s;
 }
 
-.status-pill.entregado, .status-pill.canjeado {
-    background-color: #d1fae5;
-    color: #065f46;
+.mp-row:hover {
+  background: #FFF9F3;
 }
 
-.status-pill.en-camino {
-    background-color: #dbeafe;
-    color: #1e40af;
+.mp-table td {
+  padding: 20px 25px;
+  font-size: 0.9rem;
+  color: #3E2723;
+  vertical-align: middle;
 }
 
-.status-pill.cancelado {
-    background-color: #fee2e2;
-    color: #991b1b;
+/* --- ELEMENTOS DE CELDA --- */
+.col-id code {
+  background: #F4F4F4;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-weight: 700;
+  color: #555;
+  font-size: 0.8rem;
 }
 
-/* --- Botón PDF --- */
-.btn-pdf {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 14px;
-    background-color: #2563eb;
-    color: white;
-    text-decoration: none;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    transition: transform 0.2s, background 0.2s;
+.col-amount strong {
+  font-size: 1.1rem;
+  color: #3E2723;
 }
 
-.btn-pdf:hover {
-    background-color: #1d4ed8;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+/* BADGES DE ESTADO */
+.mp-badge {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
-.no-doc {
-    color: #94a3b8;
-    font-style: italic;
-    font-size: 0.85rem;
+.mp-badge.procesando, .mp-badge.pendiente {
+  background: #FFF3E0;
+  color: #E65100;
 }
 
-/* --- Estados Vacíos / Carga --- */
-.no-purchases, .loading {
-    text-align: center;
-    padding: 50px;
-    color: #64748b;
-    font-size: 1.1rem;
+.mp-badge.canjeado, .mp-badge.completado {
+  background: #E8F5E9;
+  color: #2E7D32;
 }
 
-.loading {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 15px;
+.mp-badge.anulado {
+  background: #FFEBEE;
+  color: #C62828;
 }
 
-/* --- Responsividad --- */
-@media (max-width: 768px) {
-    .purchases-container {
-        padding: 15px;
-    }
-    
-    .purchases-table th, .purchases-table td {
-        padding: 12px 8px;
-        font-size: 0.85rem;
-    }
+/* BOTÓN PDF */
+.mp-btn-pdf {
+  display: inline-block;
+  background: white;
+  border: 1px solid #D4A373;
+  color: #D4A373;
+  padding: 8px 15px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: 0.3s;
+}
 
-    .btn-pdf {
-        padding: 6px 10px;
-        font-size: 0.75rem;
-    }
+.mp-btn-pdf:hover {
+  background: #D4A373;
+  color: white;
+  box-shadow: 0 4px 12px rgba(212, 163, 115, 0.3);
+}
+
+.mp-pending-doc {
+  font-size: 0.75rem;
+  color: #BBB;
+  font-style: italic;
+}
+
+/* --- EMPTY STATE --- */
+.mp-empty {
+  padding: 80px 40px;
+  text-align: center;
+}
+
+.mp-empty-icon {
+  font-size: 4rem;
+  display: block;
+  margin-bottom: 20px;
+  opacity: 0.2;
+}
+
+.mp-empty h3 {
+  font-family: 'Libre Baskerville', serif;
+  color: #3E2723;
+  margin-bottom: 10px;
+}
+
+.mp-empty p {
+  color: #8D7766;
+  margin-bottom: 30px;
+}
+
+.mp-btn-shop {
+  background: #3E2723;
+  color: white;
+  padding: 15px 40px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.8rem;
+  transition: 0.3s;
+}
+
+.mp-btn-shop:hover {
+  background: #D4A373;
+  transform: translateY(-3px);
+}
+
+/* --- UTILS --- */
+.txt-center { text-align: center; }
+
+.animate-fade-in {
+  animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
 }

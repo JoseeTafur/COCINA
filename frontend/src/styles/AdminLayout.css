@@ -1,39 +1,87 @@
-/* src/styles/AdminLayout.css */
+/* --- CONTENEDOR RAIZ --- */
 .admin-container {
   display: flex;
-  width: 100vw;
-  height: 100vh;
-  background-color: #f8fafc; /* Gris muy suave para que resalten las tarjetas blancas */
-  overflow: hidden;
+  min-height: 100vh;
+  background-color: #F8F9FA;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.admin-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  overflow: hidden;
-}
-
-.admin-header {
-  height: 70px;
-  background: #ffffff;
+/* --- BOTÓN HAMBURGUESA --- */
+.admin-hamburger {
+  position: fixed;
+  top: 22px;
+  z-index: 2000;
+  width: 45px;
+  height: 45px;
+  border: none;
+  background: #3E2723; /* Espresso */
+  color: #D4A373; /* Terracota */
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1.4rem;
   display: flex;
   align-items: center;
-  padding: 0 40px;
-  border-bottom: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.admin-header h2 {
-  font-size: 1.25rem;
+/* Posición dinámica del botón según el estado del sidebar */
+.sidebar-open .admin-hamburger {
+  left: 300px; /* 280px del sidebar + 20px de margen */
+  background: white;
+  color: #3E2723;
+}
+
+.sidebar-closed .admin-hamburger {
+  left: 20px;
+}
+
+/* --- AREA PRINCIPAL (EL PUSH) --- */
+.admin-main {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 100%;
+}
+
+/* Cuando el sidebar está abierto, empujamos el contenido a la derecha */
+.sidebar-open .admin-main {
+  margin-left: 280px; /* Ancho del Sidebar */
+}
+
+.sidebar-closed .admin-main {
+  margin-left: 0;
+}
+
+/* --- HEADER DEL DASHBOARD --- */
+.admin-header {
+  height: 90px;
+  background: white;
+  border-bottom: 1px solid #E9D8C5;
+  display: flex;
+  align-items: center;
+  padding: 0 40px 0 80px; /* Margen para no chocar con el botón */
+}
+
+.header-content h2 {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.2rem;
+  color: #3E2723;
+  margin: 0;
+}
+
+.header-content small {
+  color: #D4A373;
   font-weight: 700;
-  color: #1e293b;
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  letter-spacing: 1px;
 }
 
+/* --- CONTENEDOR DE CONTENIDO (OUTLET) --- */
 .admin-content {
-  flex: 1;
-  padding: 40px;
-  overflow-y: auto; /* Solo esta zona tiene scroll si hay muchos productos */
-  background-color: #f1f5f9;
+  padding: 30px;
+  overflow-y: auto;
 }

@@ -2,11 +2,21 @@ import React, { useState, useEffect } from 'react';
 import '../styles/UserModal.css';
 
 const UserModal = ({ isOpen, onClose, user, onSave }) => {
-  const [formData, setFormData] = useState({ fullname: '', email: '', password: '', role: 'CLIENTE' });
+  const [formData, setFormData] = useState({ 
+    fullname: '', 
+    email: '', 
+    password: '', 
+    role: 'CLIENTE' 
+  });
 
   useEffect(() => {
     if (user) {
-      setFormData({ fullname: user.fullname || '', email: user.email || '', password: '', role: user.role || 'CLIENTE' });
+      setFormData({ 
+        fullname: user.fullname || '', 
+        email: user.email || '', 
+        password: '', 
+        role: user.role || 'CLIENTE' 
+      });
     } else {
       setFormData({ fullname: '', email: '', password: '', role: 'CLIENTE' });
     }
@@ -14,53 +24,106 @@ const UserModal = ({ isOpen, onClose, user, onSave }) => {
 
   if (!isOpen) return null;
 
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Ejecutamos la función que viene por props
     onSave(formData);
   };
 
   return (
     <div className="um-overlay">
-      <div className="um-card">
-        <header className="um-header">
-          <div className="header-info">
-            <span className="user-icon">👤</span>
-            <h2>{user ? 'Modificar Usuario' : 'Nuevo Registro'}</h2>
+      <div className="um-modal-card animate-slide-up">
+        <header className="um-modal-header">
+          <div className="header-title">
+            <span className="header-icon">{user ? '👤' : '➕'}</span>
+            <div>
+              <h2>{user ? 'Modificar Credenciales' : 'Alta de Nuevo Usuario'}</h2>
+              <p>Gestión de accesos y nivel de autoridad en el sistema</p>
+            </div>
           </div>
-          <button className="um-close" onClick={onClose}>&times;</button>
+          <button className="um-close-x" onClick={onClose}>&times;</button>
         </header>
 
-        <form onSubmit={handleSubmit} className="um-body">
-          <div className="um-group">
-            <label>Nombre y Apellidos</label>
-            <input className="um-input" type="text" required value={formData.fullname} onChange={(e) => setFormData({...formData, fullname: e.target.value})} placeholder="Ej. José Mario Tafur" />
-          </div>
+        <form onSubmit={handleSubmit} className="um-main-form">
+          <div className="um-form-grid">
+            
+            {/* COLUMNA IZQUIERDA: IDENTIDAD */}
+            <div className="um-col-data">
+              <div className="um-field">
+                <label>Nombre y Apellidos Completos</label>
+                <input 
+                  type="text" 
+                  name="fullname"
+                  value={formData.fullname} 
+                  onChange={handleChange} 
+                  required 
+                  placeholder="Ingrese el nombre.." 
+                />
+              </div>
 
-          <div className="um-group">
-            <label>E-mail Institucional</label>
-            <input className="um-input" type="email" required value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} placeholder="u22xxxxxx@utp.edu.pe" />
-          </div>
+              <div className="um-field">
+                <label>Correo Electrónico de Contacto</label>
+                <input 
+                  type="email" 
+                  name="email"
+                  value={formData.email} 
+                  onChange={handleChange} 
+                  required 
+                  placeholder="correo@ejemplo.com" 
+                />
+              </div>
 
-          {!user && (
-            <div className="um-group">
-              <label>Credenciales (Temporal)</label>
-              <input className="um-input" type="password" required value={formData.password} onChange={(e) => setFormData({...formData, password: e.target.value})} placeholder="Mín. 6 caracteres" />
+              <div className="um-field-row">
+                <div className="um-field">
+                  <label>Nivel de Autoridad</label>
+                  <select name="role" value={formData.role} onChange={handleChange} required>
+                    <option value="CLIENTE">CLIENTE</option>
+                    <option value="ADMIN">ADMINISTRADOR</option>
+                  </select>
+                </div>
+              </div>
             </div>
-          )}
 
-          <div className="um-group">
-            <label>Nivel de Autoridad</label>
-            <select className="um-input" value={formData.role} onChange={(e) => setFormData({...formData, role: e.target.value})}>
-              <option value="CLIENTE">CLIENTE</option>
-              <option value="VENDEDOR">VENDEDOR</option>
-              <option value="ADMIN">ADMIN</option>
-            </select>
+            {/* COLUMNA DERECHA: SEGURIDAD / PERFIL */}
+            <div className="um-col-security">
+              <div className="um-security-box">
+                <label>Seguridad de la Cuenta</label>
+                <div className="security-info">
+                  {!user ? (
+                    <div className="um-field">
+                      <p className="security-note">Asigne una contraseña temporal para el primer ingreso.</p>
+                      <input 
+                        type="password" 
+                        name="password"
+                        value={formData.password} 
+                        onChange={handleChange} 
+                        required 
+                        placeholder="Contraseña inicial" 
+                      />
+                    </div>
+                  ) : (
+                    <div className="security-alert-box">
+                      <span>⚠️</span>
+                      <p>Para cambiar la contraseña de un usuario existente, utilice el panel de reset por seguridad.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="um-info-footer">
+
+              </div>
+            </div>
           </div>
 
-          <footer className="um-footer">
-            <button type="button" className="um-btn-alt" onClick={onClose}>Descartar</button>
-            <button type="submit" className="um-btn-main">{user ? 'Aplicar Cambios' : 'Confirmar Registro'}</button>
+          <footer className="um-modal-footer">
+            <button type="button" className="um-btn-secondary" onClick={onClose}>Cancelar</button>
+            <button type="submit" className="um-btn-primary">
+              {user ? 'Guardar Cambios' : 'Confirmar Registro'}
+            </button>
           </footer>
         </form>
       </div>

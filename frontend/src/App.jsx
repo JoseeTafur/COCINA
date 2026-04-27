@@ -17,6 +17,7 @@ import MyPurchases from './pages/MyPurchases';
 import Products from './pages/Products';
 import AdminSales from './pages/AdminSales';
 import AdminReceipts from './pages/AdminReceipts';
+import ProductDetail from './pages/ProductDetail';
 
 import PaymentSuccess from './components/PaymentSuccess';
 
@@ -34,6 +35,7 @@ function App() {
           <Route path="/carrito" element={<Cart />} /> 
           <Route path="/mis-compras" element={<MyPurchases />} />
           <Route path="/payment-success" element={<PaymentSuccess />} />
+          <Route path="/producto/:id" element={<ProductDetail />} />
         </Route>
 
         {/* Rutas de Administración (Protegidas) */}

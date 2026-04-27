@@ -1,0 +1,80 @@
+.sm-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 11000;
+}
+
+.sm-card {
+  background: white;
+  width: 90%;
+  max-width: 380px;
+  padding: 40px 30px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+.sm-icon-circle {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+}
+
+.sm-icon-circle.success { background-color: #E8F5E9; color: #2E7D32; border: 2px solid #A5D6A7; }
+.sm-icon-circle.error { background-color: #FFEBEE; color: #C62828; border: 2px solid #EF9A9A; }
+
+.sm-content h3 {
+  font-family: 'Libre Baskerville', serif;
+  color: #3E2723;
+  margin-bottom: 10px;
+}
+
+.sm-content p { color: #777; font-size: 0.9rem; margin-bottom: 30px; }
+
+.btn-sm-close {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-sm-close.success { background-color: #D4A373; color: white; }
+.btn-sm-close.success:hover { background-color: #5D4037; }
+
+.btn-sm-close.error { background-color: #5D4037; color: white; }
+
+/* Animación de "Pop" profesional */
+.animate-bounce-in {
+  animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.btn-sm-action {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #ddd;
+  background: white;
+  color: #888;
+  border-radius: 6px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+@keyframes bounceIn {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}

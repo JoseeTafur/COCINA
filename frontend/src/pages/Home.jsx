@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import '../styles/Home.css';
 
-import heroGpuImg from '../assets/hero-gpu.png';
-import heroMacImg from '../assets/hero-mac.png';
+import CocinaImg from '../assets/CocinaIMG.png';
+import CocinaImg2 from '../assets/CocinaIMG2.png';
 
 const Home = () => {
   const [products, setProducts] = useState([]);
@@ -18,24 +18,25 @@ const Home = () => {
   const API_URL = "http://localhost:3000";
 
   // Datos para el Hero Slider Dinámico
-  const heroSlides = [
-    {
-      tag: 'LANZAMIENTO',
-      title: 'GeForce RTX 40-Series',
-      desc: 'Poder más allá de la velocidad. Ya disponibles en setups armados.',
-      img: heroGpuImg, 
-      btn: 'Ver Setups',
-      link: '/productos?cat=Componentes'
-    },
-    {
-      tag: 'PROMO ESCOLAR',
-      title: 'MacBook Air M3',
-      desc: 'Superligera. Superpotente. Llévala hasta en 12 cuotas fijas.',
-      img: heroMacImg,
-      btn: 'Cotizar ahora',
-      link: '/productos?search=MacBook'
-    }
-  ];
+  // Datos para el Hero Slider Dinámico (Edición Culinaria Store)
+const heroSlides = [
+  {
+    tag: 'LANZAMIENTO',
+    title: 'Baterías de Acero Profesional',
+    desc: 'Tecnología de inducción alemana para una cocción perfecta. Equipa tu cocina como un verdadero Chef.',
+    img: CocinaImg, 
+    btn: 'Explorar Colección',
+    link: '/productos?cat=ollas'
+  },
+  {
+    tag: 'ESPECIAL REPOSTERÍA',
+    title: 'Bakehouse Essentials',
+    desc: 'Desde harinas orgánicas hasta moldes de silicona premium. Todo para que tus creaciones alcancen otro nivel.',
+    img: CocinaImg2,
+    btn: 'Ver Despensa',
+    link: '/productos?cat=reposteria'
+  }
+];
 
   useEffect(() => {
     const fetchHomeData = async () => {
@@ -96,163 +97,155 @@ const Home = () => {
   if (loading) return <div className="tech-home-loader">Cargando ecosistema...</div>;
 
   return (
-    <main className="home-wrapper">
-      
-      {/* SECCIÓN 1: HERO SLIDER CULINARIO (Impacto Visual) */}
-      <section className="hero-slider">
-        {heroSlides.map((slide, index) => (
-          <div 
-            key={index} 
-            className={`slider-item ${index === currentHeroIndex ? 'active' : ''}`}
-            style={{ 
-              display: index === currentHeroIndex ? 'flex' : 'none',
-              backgroundImage: `linear-gradient(to right, rgba(0,0,0,0.7) 30%, rgba(0,0,0,0.2)), url(${slide.img})`
-            }}
-          >
-            <div className="container-centered slider-content">
+  <main className="home-wrapper">
+    
+    {/* SECCIÓN 1: HERO SLIDER - Proporciones Corregidas */}
+    <section className="hero-slider">
+      {heroSlides.map((slide, index) => (
+        <div 
+          key={index} 
+          className={`slider-item ${index === currentHeroIndex ? 'active' : ''}`}
+          style={{ 
+            backgroundImage: `linear-gradient(to right, rgba(255,249,243,0.85) 20%, rgba(255,249,243,0.1)), url(${slide.img})`
+          }}
+        >
+          <div className="container-centered slider-content">
+            <div className="slider-text-box">
               <span className="slider-tag">{slide.tag}</span>
               <h1>{slide.title}</h1>
               <p>{slide.desc}</p>
-              <Link to={slide.link} className="btn-gold" style={{ textDecoration: 'none' }}>
-                DESCUBRIR COLECCIÓN
+              <Link to={slide.link} className="btn-terracota">
+                EXPLORAR CATÁLOGO
               </Link>
             </div>
           </div>
+        </div>
+      ))}
+      
+      <div className="slider-dots">
+        {heroSlides.map((_, index) => (
+          <span 
+            key={index} 
+            className={`dot ${index === currentHeroIndex ? 'active' : ''}`} 
+            onClick={() => setCurrentHeroIndex(index)}
+          ></span>
         ))}
-        
-        {/* Indicadores Minimalistas (Dots) */}
-        <div className="slider-dots">
-          {heroSlides.map((_, index) => (
-            <span 
-              key={index} 
-              className={`dot ${index === currentHeroIndex ? 'active' : ''}`} 
-              onClick={() => setCurrentHeroIndex(index)}
-            ></span>
-          ))}
-        </div>
-      </section>
+      </div>
+    </section>
 
-      {/* SECCIÓN 2: CATEGORÍAS EN CÍRCULOS (Estilo Gourmet) */}
-      <section className="container-centered quick-nav">
-        {[
-          { n: 'Ollas', i: '🥘' },
-          { n: 'Cuchillos', i: '🔪' },
-          { n: 'Electro', i: '🔌' },
-          { n: 'Bakehouse', i: '🍰' },
-          { n: 'Café', i: '☕' },
-          { n: 'Novedades', i: '✨' }
-        ].map((c, i) => (
-          <Link key={i} to={`/productos?cat=${c.n}`} className="q-item" style={{ textDecoration: 'none' }}>
-            <div className="q-circle">{c.i}</div>
-            <span>{c.n.toUpperCase()}</span>
-          </Link>
-        ))}
-      </section>
+    {/* SECCIÓN 2: CATEGORÍAS - Minimalismo con Tipografía */}
+    <section className="container-centered category-nav">
+      {[
+        { n: 'Baterías', slug: 'ollas', desc: 'Acero e Inducción' },
+        { n: 'Cuchillería', slug: 'cuchillos', desc: 'Forjados a mano' },
+        { n: 'Electro', slug: 'electrohogar', desc: 'Línea Premium' },
+        { n: 'Repostería', slug: 'reposteria', desc: 'Moldes y Accesorios' },
+        { n: 'Cafetería', slug: 'cafeteria', desc: 'Grano y Máquinas' },
+        { n: 'Despensa', slug: 'despensa', desc: 'Insumos Orgánicos' }
+      ].map((c, i) => (
+        <Link key={i} to={`/productos?cat=${c.slug}`} className="cat-card">
+          <div className="cat-content">
+            <span className="cat-name">{c.n}</span>
+            <span className="cat-desc">{c.desc}</span>
+          </div>
+          <div className="cat-line"></div>
+        </Link>
+      ))}
+    </section>
 
-      {/* SECCIÓN 3: MOSAICO DE PROMOCIONES (Asimétrico) */}
-      <section className="container-centered promo-grid">
-        <div className="grid-main">
-          <div className="overlay">
-            <h3>Sets de Acero Inoxidable</h3>
-            <p>La base de toda gran receta. Hasta 30% OFF.</p>
-            <Link to="/productos" className="btn-outline" style={{ textDecoration: 'none' }}>
-              Comprar ahora
-            </Link>
-          </div>
+    {/* SECCIÓN 3: COLECCIONES - Mosaico Dinámico */}
+    <section className="container-centered collection-grid">
+      <div className="grid-main-chef">
+        <div className="overlay-cream">
+          <span className="label-top">NUEVA LLEGADA</span>
+          <h3>Colección Hierro Fundido</h3>
+          <p>Tradición y durabilidad para cocciones lentas y precisas.</p>
+          <Link to="/productos" className="link-shop">Descubrir Ahora</Link>
         </div>
-        <div className="grid-side-top">
-          <div className="overlay">
-            <h4>Cuchillería Pro</h4>
-          </div>
+      </div>
+      <div className="grid-sub-top">
+        <div className="overlay-cream">
+          <h4>Molienda de Café</h4>
         </div>
-        <div className="grid-side-bottom">
-          <div className="overlay">
-            <h4>Repostería</h4>
-          </div>
+      </div>
+      <div className="grid-sub-bottom">
+        <div className="overlay-cream">
+          <h4>Especias del Mundo</h4>
         </div>
-      </section>
+      </div>
+    </section>
 
-      {/* SECCIÓN 4: VITRINA DE PRODUCTOS (Grilla de Chefs) */}
-      <section className="container-centered product-shelf">
-        <h2 className="section-title">Los más deseados por los Chefs</h2>
-        
-        <div className="product-grid">
-          {products.slice(0, 10).map(p => (
-            <article key={p._id} className="product-card">
-              
-              <div className="product-image">
-                <img 
-                  src={p.imagenUrl ? `${API_URL}${p.imagenUrl}` : '/default-utensil.png'} 
-                  alt={p.nombre} 
-                />
-                {/* Badges de Estado */}
-                {p.stock <= 0 ? (
-                  <span className="badge-new" style={{ background: '#888' }}>AGOTADO</span>
-                ) : (
-                  p.stock < 5 && <span className="badge-new">¡ÚLTIMAS {p.stock}!</span>
-                )}
+    {/* SECCIÓN 4: VITRINA DE PRODUCTOS */}
+    <section className="container-centered product-shelf">
+      <div className="shelf-header">
+        <h2 className="section-title">Esenciales de Temporada</h2>
+        <div className="title-underline"></div>
+      </div>
+      
+      <div className="product-grid">
+        {products.slice(0, 10).map(p => (
+          <article key={p._id} className="product-card">
+            <div className="product-image">
+              <img 
+                src={p.imagenUrl ? `${API_URL}${p.imagenUrl}` : '/default-cookware.png'} 
+                alt={p.nombre} 
+              />
+              {p.stock > 0 && p.stock < 5 && <span className="tag-stock-low">Pocas Unidades</span>}
+              {p.stock <= 0 && <span className="tag-out">Próximamente</span>}
+            </div>
+
+            <div className="product-info">
+              <span className="item-brand">{p.marca || 'Culinaria Select'}</span>
+              <Link to="/productos" className="item-link">
+                <h4>{p.nombre}</h4>
+              </Link>
+
+              <div className="item-specs-row">
+                {p.especificaciones && Object.entries(p.especificaciones).slice(0, 2).map(([key, value]) => (
+                  <span key={key} className="pill-spec">{value}</span>
+                ))}
               </div>
 
-              <div className="product-info">
-                <small className="brand">{p.marca ? p.marca.toUpperCase() : 'PREMIUM'}</small>
-                <Link to="/productos" style={{ textDecoration: 'none' }}>
-                  <h4>{p.nombre}</h4>
-                </Link>
-
-                {/* Especificaciones Rápidas (Material, Litraje, etc.) */}
-                <div className="pro-mini-specs" style={{ marginBottom: '15px' }}>
-                  {p.especificaciones && Object.entries(p.especificaciones).slice(0, 2).map(([key, value]) => (
-                    <span key={key} className="spec-pill" style={{ fontSize: '0.65rem', background: '#f0f0f0', padding: '2px 8px', marginRight: '5px', borderRadius: '10px' }}>
-                      {value}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="price-area">
-                  <span className="current-price">
-                    S/ {(p.precio || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
-
+              <div className="item-footer">
+                <span className="item-price">S/ {(p.precio || 0).toLocaleString()}</span>
                 <button 
-                  className={`btn-add ${p.stock <= 0 ? 'disabled' : ''}`}
+                  className={`btn-action-cart ${p.stock <= 0 ? 'is-disabled' : ''}`}
                   onClick={() => handleAddToCart(p)}
                   disabled={p.stock <= 0}
                 >
-                  {p.stock > 0 ? 'AÑADIR A LA BOLSA' : 'SIN STOCK'}
+                  {p.stock > 0 ? 'AÑADIR' : 'AGOTADO'}
                 </button>
               </div>
-            </article>
-          ))}
-        </div>
-      </section>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
 
-      {/* SECCIÓN 5: MARCAS ALIADAS */}
-      <section className="tech-brands" style={{ background: 'var(--chef-cream)', padding: '60px 0' }}>
-        <div className="container-centered" style={{ textAlign: 'center' }}>
-          <h3 style={{ fontFamily: 'Playfair Display', marginBottom: '30px' }}>Calidad respaldada por los mejores</h3>
-          <div className="brands-grid" style={{ opacity: 0.6, filter: 'grayscale(100%)' }}>
-            {['Tramontina', 'Le Creuset', 'KitchenAid', 'Wusthof', 'Victorinox', 'Pyrex'].map(b => (
-              <div key={b} style={{ fontWeight: '900', fontSize: '1.2rem', letterSpacing: '2px' }}>{b.toUpperCase()}</div>
+    {/* SECCIÓN 5: FILOSOFÍA */}
+    <section className="brand-philosophy">
+      <div className="container-centered">
+        <div className="philo-content">
+          <h3>Calidad desde el origen</h3>
+          <div className="philo-logos">
+            {['Tramontina', 'Le Creuset', 'KitchenAid', 'Wusthof', 'Victorinox'].map(b => (
+              <span key={b} className="brand-name-tag">{b}</span>
             ))}
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      {/* TOAST DE SESIÓN (Estilo Chef) */}
-      {showToast && (
-        <div className="fala-toast-v2 slide-in-top" style={{ background: 'var(--chef-dark)', borderLeft: '4px solid var(--chef-gold)' }}>
-          <div className="toast-content-v2">
-            <span className="toast-icon-v2">🍷</span>
-            <div>
-              <p className="toast-title-v2" style={{ color: 'white' }}>Inicia sesión</p>
-              <p className="toast-sub-v2" style={{ color: 'rgba(255,255,255,0.7)' }}>Debes ingresar para gestionar tu cava y utensilios.</p>
-            </div>
-          </div>
+    {showToast && (
+      <div className="toast-minimal slide-in-bottom">
+        <div className="toast-inner">
+          <p>Inicia sesión para continuar con tu compra.</p>
+          <Link to="/login" className="toast-link">INGRESAR</Link>
         </div>
-      )}
-    </main>
-  );
+      </div>
+    )}
+  </main>
+);
 };
 
 export default Home;

@@ -1,379 +1,318 @@
-/* =========================================
-   VARIABLES CULINARIAS Y BASE
-   ========================================= */
-:root {
-  --chef-dark: #1e1e1e;
-  --chef-gold: #b59461;
-  --chef-olive: #4a5d23;
-  --chef-cream: #fdfaf5;
-  --chef-border: #e8e2d9;
-  --chef-text-light: #666;
-  --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-}
-
+/* --- CONFIGURACIÓN BASE --- */
 .home-wrapper {
-  width: 100%;
-  background-color: #fff;
-  animation: fadeIn 0.8s ease-in;
+  background-color: #fdfdfd;
+  color: #5D4037;
+  overflow-x: hidden;
 }
 
-.container-centered {
-  max-width: 1300px;
-  margin: 0 auto;
-  padding: 0 40px;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* =========================================
-   1. HERO SLIDER DINÁMICO
-   ========================================= */
+/* --- HERO SLIDER (Corrección de Aplastado) --- */
 .hero-slider {
-  width: 100%;
-  height: 650px;
+  height: 85vh; /* Ocupa el 85% de la pantalla para no verse aplastado */
+  min-height: 500px;
   position: relative;
-  overflow: hidden;
-  background-color: var(--chef-dark);
+  background-color: #FFF9F3;
 }
 
 .slider-item {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
   background-size: cover;
-  background-position: center;
+  background-position: center center; /* Centra la imagen para que no se corte mal */
+  background-repeat: no-repeat;
   display: flex;
   align-items: center;
-  position: absolute;
-  top: 0;
-  left: 0;
   opacity: 0;
-  transition: opacity 1s ease-in-out, transform 10s ease-out;
+  transition: opacity 0.8s ease-in-out;
 }
 
 .slider-item.active {
   opacity: 1;
-  transform: scale(1.05); /* Efecto Ken Burns suave */
+  z-index: 1;
 }
 
 .slider-content {
-  color: white;
-  z-index: 2;
+  width: 100%;
+}
+
+.slider-text-box {
+  max-width: 550px;
+  padding: 40px;
+  animation: fadeInUp 1s ease;
 }
 
 .slider-tag {
-  color: var(--chef-gold);
-  font-weight: 800;
+  color: #D4A373;
+  font-weight: 700;
   letter-spacing: 3px;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  display: inline-block;
-  margin-bottom: 20px;
+  font-size: 0.8rem;
 }
 
 .slider-content h1 {
-  font-family: 'Playfair Display', serif;
-  font-size: 4.5rem;
-  font-weight: 900;
+  font-family: 'Libre Baskerville', serif;
+  font-size: 3.5rem;
   line-height: 1.1;
-  margin-bottom: 25px;
-  max-width: 800px;
-  text-shadow: 2px 2px 15px rgba(0,0,0,0.4);
+  margin: 15px 0;
+  color: #3E2723;
 }
 
-.slider-content p {
-  font-size: 1.1rem;
-  margin-bottom: 35px;
-  max-width: 500px;
-  color: rgba(255,255,255,0.9);
-}
-
-/* INDICADORES (DOTS) */
-.slider-dots {
-  position: absolute;
-  bottom: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 12px;
-  z-index: 10;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1px solid white;
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-.dot.active {
-  background-color: var(--chef-gold);
-  border-color: var(--chef-gold);
-  width: 30px;
-  border-radius: 5px;
-}
-
-/* =========================================
-   2. QUICK NAV (CATEGORÍAS)
-   ========================================= */
-.quick-nav {
-  display: flex;
-  justify-content: space-between;
-  padding: 80px 0;
-  gap: 20px;
-}
-
-.q-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-  flex: 1;
-  text-align: center;
-}
-
-.q-circle {
-  width: 100px;
-  height: 100px;
-  background: white;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.5rem;
-  margin-bottom: 18px;
-  border: 1px solid var(--chef-border);
-  transition: var(--transition);
-}
-
-.q-item:hover .q-circle {
-  background-color: var(--chef-cream);
-  border-color: var(--chef-gold);
-  transform: translateY(-12px);
-  box-shadow: 0 15px 35px rgba(181, 148, 97, 0.15);
-}
-
-.q-item span {
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  color: var(--chef-dark);
-}
-
-/* =========================================
-   3. PROMO GRID
-   ========================================= */
-.promo-grid {
-  display: grid;
-  grid-template-columns: 1.6fr 1fr;
-  grid-template-rows: 280px 280px;
-  gap: 25px;
-  margin-bottom: 100px;
-}
-
-.grid-main, .grid-side-top, .grid-side-bottom {
-  border-radius: 4px;
-  overflow: hidden;
-  position: relative;
-}
-
-.overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 40px;
+.btn-terracota {
+  background: #D4A373;
   color: white;
-  transition: var(--transition);
+  padding: 15px 40px;
+  text-decoration: none;
+  font-weight: 700;
+  display: inline-block;
+  margin-top: 25px;
+  border-radius: 2px;
+  transition: 0.3s;
 }
 
-.overlay:hover {
-  background: linear-gradient(to top, rgba(181, 148, 97, 0.7) 0%, transparent 80%);
+/* --- CATEGORÍAS --- */
+.category-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  padding: 80px 20px;
 }
 
-.overlay h3 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 10px; }
-.overlay h4 { font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+.cat-card {
+  text-decoration: none;
+  color: inherit;
+  padding: 30px;
+  background: #FFF9F3;
+  border: 1px solid #F3E5D8;
+  position: relative;
+  overflow: hidden;
+  transition: 0.3s;
+}
 
-/* =========================================
-   4. PRODUCT SHELF & CARDS
-   ========================================= */
-.product-shelf {
-  padding-bottom: 100px;
+.cat-card:hover {
+  background: white;
+  border-color: #D4A373;
+  transform: translateY(-5px);
+}
+
+.cat-name {
+  display: block;
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: 1px;
+}
+
+.cat-desc {
+  font-size: 0.8rem;
+  color: #BCB0A7;
+}
+
+.cat-line {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 3px;
+  background: #D4A373;
+  transition: 0.4s;
+}
+
+.cat-card:hover .cat-line { width: 100%; }
+
+/* --- VITRINA DE PRODUCTOS --- */
+.shelf-header {
+  text-align: center;
+  margin-bottom: 60px;
 }
 
 .section-title {
-  font-family: 'Playfair Display', serif;
-  font-size: 2.8rem;
-  font-weight: 900;
-  margin-bottom: 60px;
-  text-align: center;
-  color: var(--chef-dark);
+  font-family: 'Libre Baskerville', serif;
+  font-size: 2.2rem;
+}
+
+.title-underline {
+  width: 60px;
+  height: 3px;
+  background: #D4A373;
+  margin: 15px auto;
 }
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 35px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 40px;
 }
 
 .product-card {
   background: white;
-  border: 1px solid var(--chef-border);
-  border-radius: 2px;
-  transition: var(--transition);
-  position: relative;
-  display: flex;
-  flex-direction: column;
+  border: 1px solid #f2f2f2;
+  border-radius: 4px;
+  transition: 0.3s;
 }
 
-.product-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 25px 50px rgba(0,0,0,0.06);
-  border-color: var(--chef-gold);
-}
+.product-card:hover { box-shadow: 0 15px 30px rgba(93, 64, 55, 0.08); }
 
 .product-image {
-  height: 300px;
-  padding: 40px;
+  height: 280px;
+  background: #fafafa;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  overflow: hidden;
 }
 
 .product-image img {
-  max-width: 100%;
-  max-height: 100%;
+  max-width: 80%;
+  max-height: 80%;
   object-fit: contain;
-  transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
 }
 
-.product-card:hover img {
-  transform: scale(1.12);
+.tag-stock-low {
+  position: absolute; top: 15px; left: 15px;
+  background: #D4A373; color: white; padding: 5px 12px;
+  font-size: 0.65rem; font-weight: 700;
 }
 
-.badge-new {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  background: var(--chef-dark);
-  color: white;
-  padding: 5px 12px;
-  font-size: 0.6rem;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-  z-index: 5;
+.product-info { padding: 25px; }
+
+.item-brand { color: #BCB0A7; font-size: 0.7rem; font-weight: 700; }
+
+.pill-spec {
+  background: #FFF9F3; color: #8D7766; padding: 4px 12px;
+  border-radius: 20px; font-size: 0.65rem; margin-right: 8px;
 }
 
-.product-info {
-  padding: 30px;
-  border-top: 1px solid var(--chef-border);
-  flex-grow: 1;
+.item-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 25px;
 }
 
-.brand {
-  color: var(--chef-gold);
-  font-weight: 900;
-  font-size: 0.65rem;
-  letter-spacing: 2px;
-  display: block;
-  margin-bottom: 10px;
+.item-price { font-weight: 800; font-size: 1.2rem; }
+
+.btn-action-cart {
+  background: #5D4037; color: white; border: none;
+  padding: 12px 20px; font-size: 0.75rem; font-weight: 700;
+  cursor: pointer; transition: 0.3s;
 }
 
-.product-info h4 {
-  margin: 0 0 15px;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--chef-dark);
-  line-height: 1.4;
-  height: 2.8em; /* Asegura alineación en títulos de 2 líneas */
-  overflow: hidden;
+.btn-action-cart:hover { background: #3E2723; }
+
+/* --- ANIMACIONES --- */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.current-price {
-  font-weight: 900;
-  font-size: 1.4rem;
-  color: var(--chef-dark);
-  font-family: 'Playfair Display', serif;
+/* --- TOAST --- */
+.toast-minimal {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+  background: #3E2723; color: white; padding: 18px 35px;
+  border-radius: 4px; z-index: 1000; box-shadow: 0 15px 40px rgba(0,0,0,0.3);
 }
 
-/* =========================================
-   BOTONES
-   ========================================= */
-.btn-gold, .btn-add {
-  background-color: var(--chef-dark);
-  color: white;
-  border: none;
-  padding: 16px;
-  font-weight: 700;
-  font-size: 0.8rem;
-  letter-spacing: 2px;
-  cursor: pointer;
-  transition: var(--transition);
-  text-transform: uppercase;
+.toast-link {
+  color: #D4A373; text-decoration: none; font-weight: 800; margin-left: 15px;
 }
 
-.btn-add { width: 100%; margin-top: 20px; }
+/* --- SECCIÓN 3: MOSAICO DE COLECCIONES (CSS ADICIONAL) --- */
 
-.btn-add:hover {
-  background-color: var(--chef-gold);
+.collection-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr; /* Columna principal más ancha */
+    grid-template-rows: 240px 240px; /* Altura fija para evitar el efecto aplastado */
+    gap: 20px;
+    margin-bottom: 90px;
+    margin-top: 20px;
 }
 
-.btn-add.disabled {
-  background-color: #ccc;
-  cursor: not-allowed;
+/* Bloque Grande (Hierro Fundido) */
+.grid-main-chef {
+    grid-row: span 2; /* Ocupa las dos filas de la derecha */
+    background-color: #E9D8C5; /* Tono Arena */
+    background-image: url('https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?q=80&w=1000&auto=format&fit=crop'); /* Ejemplo de textura/imagen */
+    background-size: cover;
+    background-position: center;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s ease;
 }
 
-.btn-outline {
-  background: transparent;
-  border: 1px solid white;
-  color: white;
-  padding: 12px 25px;
-  font-weight: 700;
-  font-size: 0.75rem;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  transition: var(--transition);
+/* Bloques Pequeños */
+.grid-sub-top {
+    background-color: #D4A373; /* Tono Terracota */
+    background-size: cover;
+    background-position: center;
+    border-radius: 4px;
+    position: relative;
+    transition: transform 0.4s ease;
 }
 
-.btn-outline:hover {
-  background: white;
-  color: var(--chef-dark);
+.grid-sub-bottom {
+    background-color: #F3E5D8; /* Tono Crema Oscuro */
+    background-size: cover;
+    background-position: center;
+    border-radius: 4px;
+    position: relative;
+    transition: transform 0.4s ease;
 }
 
-/* =========================================
-   TOAST (ESTILO GOURMET)
-   ========================================= */
-.fala-toast-v2 {
-  position: fixed;
-  top: 30px;
-  right: 30px;
-  z-index: 9999;
-  background: var(--chef-dark);
-  color: white;
-  padding: 20px 30px;
-  box-shadow: 0 15px 40px rgba(0,0,0,0.3);
-  display: flex;
-  align-items: center;
-  gap: 15px;
+.grid-main-chef:hover, .grid-sub-top:hover, .grid-sub-bottom:hover {
+    transform: scale(1.01);
 }
 
-.toast-icon-v2 { font-size: 1.5rem; }
-.toast-title-v2 { font-weight: 800; font-size: 0.9rem; margin: 0; }
-.toast-sub-v2 { font-size: 0.8rem; opacity: 0.8; margin: 0; }
-
-.slide-in-top {
-  animation: slideIn 0.5s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+/* Overlay Suave para que el texto sea legible */
+.overlay-cream {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: rgba(255, 249, 243, 0.4); /* Capa translúcida crema */
+    backdrop-filter: blur(2px); /* Efecto difuminado elegante */
 }
 
-@keyframes slideIn {
-  from { transform: translateX(100px); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
+.label-top {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #8D7766;
+    margin-bottom: 10px;
+}
+
+.grid-main-chef h3 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 2.2rem;
+    color: #3E2723;
+    margin-bottom: 15px;
+    max-width: 300px;
+}
+
+.grid-main-chef p {
+    font-size: 0.95rem;
+    color: #5D4037;
+    margin-bottom: 20px;
+    max-width: 350px;
+}
+
+.grid-sub-top h4, .grid-sub-bottom h4 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.4rem;
+    color: #3E2723;
+}
+
+/* Enlace tipo "Shop Now" */
+.link-shop {
+    text-decoration: none;
+    color: #3E2723;
+    font-weight: 800;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    border-bottom: 2px solid #D4A373;
+    align-self: flex-start;
+    padding-bottom: 5px;
+    transition: 0.3s;
+}
+
+.link-shop:hover {
+    color: #D4A373;
+    border-color: #3E2723;
 }

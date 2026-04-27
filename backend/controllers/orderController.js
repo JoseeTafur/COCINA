@@ -2,8 +2,9 @@ const Order = require('../models/nosql/Order')
 const Product = require('../models/nosql/Product');
 const axios = require('axios');
 const { poolMySQL: dbMySQL } = require('../config/db');
-
+const { sendThankYouEmail } = require('../utils/mailer');
 const { createInvoice } = require('./invoiceController'); 
+
 
 exports.iniciarPagoDLocal = async (req, res) => {
     console.log("📥 Intento de pago iniciado...");
@@ -71,15 +72,17 @@ exports.iniciarPagoDLocal = async (req, res) => {
 };
 exports.finalizarOrdenPagoExitoso = async (req, res) => {
     try {
-        // 1. DESESTRUCTURACIÓN Y VALORES DE RESPALDO
+        // 1. DESESTRUCTURACIÓN DE DATOS
         const { items, cliente, total, userId, envio, comprobante = {} } = req.body;
-        const llaveTransaccion = `${cliente.numDoc}-${total}`;
+
+        // Movimos el log aquí abajo para que 'cliente' ya esté definido
+        console.log("🛠️ Intentando procesar orden en Mongo para cliente:", cliente?.numDoc || "Desconocido");
+
         const serieFinal = comprobante.serie || (cliente.tipoDoc === '01' ? 'F001' : 'B001');
-const correlativoFinal = comprobante.correlativo || Math.floor(Math.random() * 999999) + 1;
+        const correlativoFinal = comprobante.correlativo || Math.floor(Math.random() * 999999) + 1;
 
-
-
-const [reciente] = await dbMySQL.query(
+        // EVITAR DUPLICADOS (MYSQL)
+        const [reciente] = await dbMySQL.query(
             "SELECT id FROM facturas WHERE cliente_documento = ? AND fecha > NOW() - INTERVAL 1 MINUTE", 
             [cliente.numDoc]
         );
@@ -91,12 +94,12 @@ const [reciente] = await dbMySQL.query(
                 message: "Comprobante ya generado anteriormente." 
             });
         }
+
         const totalFinal = parseFloat(total);
         const montoEnvio = parseFloat(envio || 0);
-
         const itemsProcesados = [];
 
-        // 2. ACTUALIZACIÓN DE STOCK
+        // 2. ACTUALIZACIÓN DE STOCK EN MONGODB
         for (const item of items) {
             const productId = item._id || item.productId;
             const productoReal = await Product.findById(productId);
@@ -117,8 +120,7 @@ const [reciente] = await dbMySQL.query(
         }
 
         // 3. MONTOS PARA SUNAT
-        const subtotalBase = totalFinal / 1.18;
-        const igvCalculado = totalFinal - subtotalBase;
+    
 
         const itemsSunat = itemsProcesados.map(item => {
             const valUnit = item.precioUnitario / 1.18;
@@ -136,9 +138,40 @@ const [reciente] = await dbMySQL.query(
             };
         });
 
-        // 4. PREPARAR JSON PARA MIAPI.CLOUD (Añadimos la hora para evitar el Warning)
+        if (montoEnvio > 0) {
+            const valUnitEnvio = montoEnvio / 1.18;
+            itemsSunat.push({
+                "codProducto": "SERV-ENVIO",
+                "descripcion": "SERVICIO DE ENVÍO / FLETE",
+                "unidad": "ZZ", 
+                "cantidad": 1,
+                "mtoBaseIgv": Number(valUnitEnvio.toFixed(2)),
+                "mtoValorUnitario": Number(valUnitEnvio.toFixed(2)),
+                "mtoPrecioUnitario": Number(montoEnvio.toFixed(2)),
+                "codeAfect": "10",
+                "igvPorcent": 18,
+                "igv": Number((montoEnvio - valUnitEnvio).toFixed(2))
+            });
+        }
+
+        const subtotalBase = totalFinal / 1.18;
+        const igvCalculado = totalFinal - subtotalBase;
+        
+
         const ahora = new Date();
-        const horaFormateada = ahora.toLocaleTimeString('en-GB'); // Formato HH:mm:ss
+
+// 2. FORZAR FECHA PERÚ (Evita el salto de día por UTC)
+// Esto genera "26/04/2026" según la zona horaria local
+const fechaPeru = ahora.toLocaleDateString('es-PE', {
+    timeZone: 'America/Lima',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+});
+
+// 3. Formatear a YYYY-MM-DD (que es lo que pide MiApi)
+const [dia, mes, anio] = fechaPeru.split('/');
+const fechaFormateada = `${anio}-${mes}-${dia}`;
 
         const dataMiApi = {
             "claveSecreta": process.env.MIAPI_SECRET_KEY,
@@ -147,8 +180,8 @@ const [reciente] = await dbMySQL.query(
                 "tipoDoc": cliente.tipoDoc === '01' ? "01" : "03",
                 "serie": serieFinal,
                 "correlativo": correlativoFinal.toString(),
-                "fechaEmision": ahora.toISOString().split('T')[0],
-                "horaEmision": horaFormateada, // 👈 ESTO ARREGLA EL PDF
+                "fechaEmision": fechaFormateada,
+                "horaEmision": ahora.toLocaleTimeString('es-PE', { timeZone: 'America/Lima', hour12: false }),
                 "tipoMoneda": "PEN",
                 "tipoPago": "Contado"
             },
@@ -172,13 +205,12 @@ const [reciente] = await dbMySQL.query(
             throw new Error("Fallo en la comunicación con SUNAT");
         }
 
-        // 5. LIMPIADOR DE JSON (Crucial para ignorar los Warning de PHP)
+        // 5. LIMPIADOR DE JSON
         let rawResponse = miApiRes.data;
         let cleanedData = {};
 
         if (typeof rawResponse === 'string') {
             try {
-                // Buscamos donde empieza el primer '{' y termina el último '}'
                 const jsonStart = rawResponse.indexOf('{');
                 const jsonEnd = rawResponse.lastIndexOf('}');
                 if (jsonStart !== -1 && jsonEnd !== -1) {
@@ -216,13 +248,23 @@ const [reciente] = await dbMySQL.query(
                 serie: serieFinal,
                 correlativo: correlativoFinal,
                 pdfUrl: linkPDF,
-                xmlUrl: linkXML
+                xmlUrl: linkXML,
+                ticketUrl: linkTicket
             },
             status: 'Canjeado',
             metodoPago: 'tarjeta'
         });
 
-        const ordenGuardada = await nuevaOrden.save();
+        // Definimos la variable fuera para que el bloque de MySQL pueda usarla
+        let ordenGuardada;
+
+        try {
+            ordenGuardada = await nuevaOrden.save();
+            console.log("✅ ORDEN GUARDADA EN MONGO. ID:", ordenGuardada._id);
+        } catch (mongoErr) {
+            console.error("❌ ERROR ESPECÍFICO DE MONGOOSE:", mongoErr.message);
+            throw mongoErr; // Relanzamos para que caiga en el catch principal
+        }
 
         // 8. GUARDAR EN MYSQL (Auditoría SQL)
         try {
@@ -243,7 +285,7 @@ const [reciente] = await dbMySQL.query(
                 linkPDF,          
                 linkTicket,       
                 'Canjeado',
-                ordenGuardada._id.toString()
+                ordenGuardada._id.toString() // Usamos el ID generado arriba
             ];
 
             await dbMySQL.query(querySQL, valuesSQL);
@@ -251,6 +293,7 @@ const [reciente] = await dbMySQL.query(
 
         } catch (sqlErr) {
             console.error("⚠️ Error MySQL al guardar auditoría:", sqlErr.message);
+            // No lanzamos error aquí para no anular la respuesta al cliente si Mongo ya funcionó
         }
 
         // 9. RESPUESTA FINAL AL FRONTEND
@@ -263,7 +306,9 @@ const [reciente] = await dbMySQL.query(
 
     } catch (error) {
         console.error("❌ Error crítico en finalizarOrdenPagoExitoso:", error);
-        res.status(500).json({ success: false, message: error.message });
+        if (!res.headersSent) {
+            res.status(500).json({ success: false, message: error.message });
+        }
     }
 };
 exports.crearOrdenManual = async (req, res) => {
@@ -274,6 +319,7 @@ exports.crearOrdenManual = async (req, res) => {
         const itemsProcesados = [];
         const montoEnvio = parseFloat(envio || 0);
 
+        // 1. PROCESAMIENTO DE ITEMS Y STOCK
         for (const item of items) {
             const productId = item._id || item.productId || item.id;
             const productoReal = await Product.findById(productId);
@@ -291,6 +337,7 @@ exports.crearOrdenManual = async (req, res) => {
                 });
             }
 
+            // Descuento de stock físico
             productoReal.stock -= cantidadAVender;
             await productoReal.save(); 
 
@@ -306,10 +353,12 @@ exports.crearOrdenManual = async (req, res) => {
             });
         }
 
+        // 2. CÁLCULOS FINANCIEROS
         const totalFinal = sumaProductos + montoEnvio;
         const subtotalBase = totalFinal / 1.18;
         const igvCalculado = totalFinal - subtotalBase;
 
+        // 3. FORMATEO DE MÉTODO DE PAGO
         let metodoPagoFormateado = 'efectivo'; 
         const mto = pago?.metodo?.toLowerCase();
 
@@ -321,15 +370,16 @@ exports.crearOrdenManual = async (req, res) => {
             metodoPagoFormateado = 'efectivo';
         }
 
+        // 4. CREACIÓN DEL OBJETO DE ORDEN (MONGODB)
         const nuevaOrden = new Order({
             user: userId || "000000000000000000000000", 
             items: itemsProcesados,
-            
             cliente: {
                 tipoDocumento: cliente.tipoDoc === '01' ? 'RUC' : 'DNI',
                 numeroDocumento: cliente.numDoc,
                 nombreCompleto: cliente.nombre,
-                direccion: cliente.direccion || 'Recojo en tienda'
+                direccion: cliente.direccion || 'Recojo en tienda',
+                email: cliente.email || null // 👈 Guardamos el email si viene del modal
             },
             comprobante: {
                 tipo: cliente.tipoDoc === '01' ? 'Factura' : 'Boleta'
@@ -344,10 +394,30 @@ exports.crearOrdenManual = async (req, res) => {
             metodoPago: metodoPagoFormateado 
         });
 
+        // 5. PERSISTENCIA EN MONGODB
         const ordenGuardada = await nuevaOrden.save();
-        res.status(201).json({ success: true, data: ordenGuardada });
+
+        // 6. ENVÍO DE CORREO ELECTRÓNICO (Opcional si el cliente dio su correo)
+        if (cliente.email && cliente.email.trim() !== "") {
+            try {
+                // No usamos 'await' aquí para que la respuesta al cliente no tarde
+                // El servidor enviará el correo en segundo plano
+                sendThankYouEmail(cliente.email, cliente.nombre, totalFinal);
+                console.log(`📧 Intento de envío de correo iniciado para: ${cliente.email}`);
+            } catch (mailErr) {
+                console.error("⚠️ Error al intentar disparar el proceso de email:", mailErr.message);
+            }
+        }
+
+        // 7. RESPUESTA AL FRONTEND
+        res.status(201).json({ 
+            success: true, 
+            message: "Orden registrada correctamente", 
+            data: ordenGuardada 
+        });
 
     } catch (error) {
+        console.error("❌ Error en crearOrdenManual:", error.message);
         res.status(500).json({ success: false, message: error.message });
     }
 };
@@ -422,6 +492,10 @@ exports.canjearOrden = async (req, res) => {
         "igv": orden.envio - valorUnitEnvio
     });
 }
+        const ahora = new Date();
+        const fechaPeru = ahora.toLocaleDateString('es-PE', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' });
+        const [d, m, a] = fechaPeru.split('/');
+
 
         const dataMiApi = {
             "claveSecreta": process.env.MIAPI_SECRET_KEY, 

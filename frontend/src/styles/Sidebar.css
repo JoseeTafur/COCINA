@@ -1,171 +1,121 @@
-/* Sidebar.css */
-.kitchen-sidebar {
-  width: 260px;
-  min-width: 260px; /* Evita que se encoja */
-  height: 100vh;
-  background-color: #1a1a1a;
-  color: #ecf0f1;
+/* --- LAYOUT ESTRUCTURA --- */
+.admin-container {
   display: flex;
-  flex-direction: column;
-  box-shadow: 4px 0 10px rgba(0,0,0,0.3);
-  
-  /* CAMBIO CRUCIAL: Eliminamos position: fixed */
-  position: sticky; /* Se mantiene pegado pero ocupa espacio real */
-  top: 0;
-  z-index: 1000;
-  border-right: 1px solid #333;
+  min-height: 100vh;
+  background-color: #F4F4F4;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.main-content-wrapper {
-  margin-left: 260px; /* Igual al ancho del sidebar */
+.admin-main-content {
+  flex-grow: 1;
   padding: 20px;
-  min-height: 100vh;
-  background-color: #f4f7f6; /* Color de fondo para que resalte la pizarra del menú */
-}
-
-/* BRANDING */
-.sidebar-brand {
-  padding: 30px 20px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: linear-gradient(to bottom, #252525, #1a1a1a);
-}
-
-body {
-  display: flex; /* Esto hace que el sidebar y el contenido sean hermanos al mismo nivel */
-  margin: 0;
-  overflow-x: hidden;
-}
-
-.dashboard-view, .inventory-view, .kitchen-inventory-container {
-  flex-grow: 1; 
+  transition: all 0.4s ease;
   width: 100%;
-  background-color: #f4f7f6;
-  min-height: 100vh;
 }
 
-.brand-icon {
-  font-size: 2rem;
+/* Cuando el sidebar está abierto, el contenido se "empuja" */
+.sidebar-open .admin-main-content {
+  margin-left: 280px;
 }
 
-.brand-text {
-  font-weight: 800;
-  font-size: 1.2rem;
-  letter-spacing: 1px;
-  line-height: 1;
+.sidebar-closed .admin-main-content {
+  margin-left: 0;
 }
 
-.brand-text span {
-  color: #e67e22; /* Naranja fuego */
-}
-
-.brand-text small {
-  display: block;
-  font-size: 0.6rem;
-  color: #7f8c8d;
-  margin-top: 4px;
-}
-
-/* NAVEGACIÓN */
-.sidebar-menu {
-  flex: 1;
-  padding: 20px 15px;
-  overflow-y: auto;
-}
-
-.menu-group-label {
-  font-size: 0.65rem;
-  font-weight: bold;
-  color: #555;
-  margin-bottom: 10px;
-  padding-left: 10px;
-  letter-spacing: 1.5px;
-}
-
-.menu-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 15px;
-  text-decoration: none;
-  color: #bdc3c7;
+/* --- BOTÓN HAMBURGUESA --- */
+.hamburger-btn {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 2000;
+  width: 45px;
+  height: 45px;
   border-radius: 8px;
-  margin-bottom: 5px;
-  font-size: 0.9rem;
-  transition: all 0.2s ease;
-}
-
-.menu-link:hover {
-  background: #2c3e50;
-  color: white;
-}
-
-.menu-link.active-link {
-  background: #e67e22;
-  color: white;
-  box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3);
-}
-
-.menu-icon {
-  font-size: 1.1rem;
-}
-
-.store-link {
-  border: 1px dashed #444;
-}
-
-/* FOOTER / USER BADGE */
-.sidebar-bottom {
-  padding: 20px;
-  background: #111;
-  border-top: 1px solid #333;
-}
-
-.user-badge {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 15px;
-}
-
-.avatar {
-  width: 35px;
-  height: 35px;
-  background: #e67e22;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  font-size: 0.8rem;
-}
-
-.user-info span {
-  display: block;
-  font-size: 0.85rem;
-  font-weight: bold;
-}
-
-.user-info small {
-  font-size: 0.7rem;
-  color: #7f8c8d;
-}
-
-.logout-action {
-  width: 100%;
-  padding: 10px;
-  background: transparent;
-  border: 1px solid #e74c3c;
-  color: #e74c3c;
-  border-radius: 6px;
+  background: #3E2723;
+  color: #D4A373;
+  border: none;
+  font-size: 1.5rem;
   cursor: pointer;
-  font-weight: bold;
-  font-size: 0.8rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
   transition: 0.3s;
 }
 
-.logout-action:hover {
-  background: #e74c3c;
-  color: white;
+.sidebar-open .hamburger-btn {
+  left: 300px; /* Se mueve junto al sidebar */
+  background: white;
+  color: #3E2723;
 }
+
+/* --- SIDEBAR DESIGN --- */
+.sb-root {
+  width: 280px;
+  height: 100vh;
+  background-color: #3E2723;
+  color: white;
+  position: fixed;
+  left: 0; top: 0;
+  border-right: 4px solid #D4A373;
+  z-index: 1500;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sb-root.closed {
+  transform: translateX(-100%);
+}
+
+/* --- BOTÓN VOLVER A LA TIENDA --- */
+.sb-store-link {
+  padding: 20px;
+  background: rgba(212, 163, 115, 0.1);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.btn-back-store {
+  width: 100%;
+  padding: 12px;
+  background: #D4A373;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.75rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: 0.3s;
+  text-transform: uppercase;
+}
+
+.btn-back-store:hover {
+  background: white;
+  color: #3E2723;
+}
+
+/* --- ESTILOS INTERNOS --- */
+.sb-branding { padding: 30px; display: flex; align-items: center; gap: 15px; }
+.sb-logo { font-size: 2rem; background: white; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+.sb-titles h2 { font-family: 'Libre Baskerville', serif; font-size: 1rem; margin: 0; letter-spacing: 1px; }
+.sb-titles small { color: #D4A373; font-size: 0.6rem; letter-spacing: 2px; }
+
+.sb-nav { padding: 20px; flex-grow: 1; }
+.sb-section-label { font-size: 0.6rem; color: rgba(255,255,255,0.3); margin: 20px 0 10px 10px; font-weight: 800; }
+
+.sb-link {
+  display: flex; align-items: center; gap: 15px; padding: 12px 15px;
+  color: rgba(255,255,255,0.6); text-decoration: none; border-radius: 6px;
+  margin-bottom: 5px; font-weight: 600; font-size: 0.85rem; transition: 0.3s;
+}
+
+.sb-link:hover { background: rgba(255,255,255,0.05); color: white; transform: translateX(5px); }
+.sb-link.active { background: #D4A373; color: white; }
+
+.sb-footer { padding: 20px; }
+.sb-btn-logout {
+  width: 100%; padding: 12px; background: transparent; border: 1px solid rgba(255,255,255,0.2);
+  color: white; border-radius: 6px; font-size: 0.7rem; font-weight: 800; cursor: pointer; transition: 0.3s;
+}
+.sb-btn-logout:hover { background: #D32F2F; border-color: #D32F2F; }

@@ -49,103 +49,113 @@ const Profile = () => {
   };
 
   return (
-    <div className="profile-page">
-      <aside className="profile-sidebar">
-  <div className="avatar-container">
-    <img 
-  src={
-    preview 
-      ? preview 
-      : user.profilePic 
-        ? (user.profilePic.startsWith('http') ? user.profilePic : `http://localhost:3000${user.profilePic}`)
-        : defaultAvatar
-  } 
-  alt="avatar" 
-  onError={(e) => { 
-    e.target.onerror = null; 
-    e.target.src = defaultAvatar; 
-  }}
-/>
-    
-    {isEditing && (
-      <label className="upload-overlay">
-        <span>📷 Cambiar</span>
-        <input type="file" hidden onChange={handleFileChange} accept="image/*" />
-      </label>
-    )}
-  </div>
-  <h2>{user.fullname}</h2>
-  <span className="role-badge-profile">{user.role}</span>
-</aside>
+    <div className="pf-root">
+      <div className="pf-container animate-fade-in">
+        
+        {/* SIDEBAR DE IDENTIDAD */}
+        <aside className="pf-sidebar">
+          <div className="pf-avatar-wrapper">
+            <img 
+              src={
+                preview 
+                  ? preview 
+                  : user.profilePic 
+                    ? (user.profilePic.startsWith('http') ? user.profilePic : `http://localhost:3000${user.profilePic}`)
+                    : defaultAvatar
+              } 
+              className="pf-avatar-img"
+              alt="avatar" 
+              onError={(e) => { e.target.onerror = null; e.target.src = defaultAvatar; }}
+            />
+            {isEditing && (
+              <label className="pf-upload-overlay">
+                <span>📷 CAMBIAR</span>
+                <input type="file" hidden onChange={handleFileChange} accept="image/*" />
+              </label>
+            )}
+          </div>
+          <div className="pf-sidebar-info">
+            <h2>{user.fullname}</h2>
+            <span className="pf-role-tag">{user.role}</span>
+          </div>
+        </aside>
 
-      <main className="profile-main-content">
-        <section className="info-card">
-          <h3>👤 Mis Datos Personales</h3>
-          <form onSubmit={handleSave}>
-            <div className="profile-grid">
-              <div className="input-group">
-                <label>Nombre Completo</label>
-                <input 
-                  type="text" 
-                  disabled={!isEditing}
-                  value={formData.fullname}
-                  onChange={(e) => setFormData({...formData, fullname: e.target.value})}
-                />
-              </div>
+        {/* CONTENIDO PRINCIPAL: FORMULARIO */}
+        <main className="pf-main">
+          <div className="pf-card">
+            <header className="pf-card-header">
+              <h3>👤 CONFIGURACIÓN DE PERFIL</h3>
+              <p>Gestiona tu información personal y credenciales de acceso.</p>
+            </header>
 
-              <div className="input-group">
-                <label>Correo Electrónico</label>
-                <input type="email" value={user.email} disabled />
-              </div>
-
-              {/* AQUÍ ESTÁ EL BOTÓN DE SUBIR ARCHIVO QUE FALTABA EN EL FORMULARIO */}
-              <div className="input-group">
-                <label>Foto de Perfil</label>
-                <div className="file-input-wrapper">
+            <form className="pf-form" onSubmit={handleSave}>
+              <div className="pf-grid">
+                <div className="pf-input-group">
+                  <label>Nombre Completo</label>
                   <input 
-                    type="file" 
-                    id="file-upload" 
-                    hidden 
+                    type="text" 
                     disabled={!isEditing}
-                    onChange={handleFileChange} 
-                    accept="image/*" 
+                    value={formData.fullname}
+                    onChange={(e) => setFormData({...formData, fullname: e.target.value})}
+                    placeholder="Tu nombre completo"
                   />
-                  <label htmlFor="file-upload" className={`btn-file-select ${!isEditing ? 'disabled' : ''}`}>
-                    {selectedFile ? `📁 ${selectedFile.name}` : '📁 Seleccionar Imagen'}
-                  </label>
+                </div>
+
+                <div className="pf-input-group">
+                  <label>Correo Electrónico (No editable)</label>
+                  <input type="email" value={user.email} disabled className="pf-input-readonly" />
+                </div>
+
+                <div className="pf-input-group">
+                  <label>Contraseña</label>
+                  <input 
+                    type="password" 
+                    disabled={!isEditing}
+                    placeholder={isEditing ? "Escribe nueva contraseña" : "••••••••"}
+                    value={formData.password}
+                    onChange={(e) => setFormData({...formData, password: e.target.value})}
+                  />
+                  {isEditing && <small className="pf-hint">Deja en blanco para mantener la actual.</small>}
+                </div>
+
+                <div className="pf-input-group">
+                   <label>Foto de Perfil</label>
+                   <div className="pf-file-custom">
+                      <input 
+                        type="file" 
+                        id="file-upload" 
+                        hidden 
+                        disabled={!isEditing}
+                        onChange={handleFileChange} 
+                        accept="image/*" 
+                      />
+                      <label htmlFor="file-upload" className={`pf-file-label ${!isEditing ? 'disabled' : ''}`}>
+                        {selectedFile ? `📁 ${selectedFile.name.substring(0,20)}...` : '📁 SELECCIONAR IMAGEN'}
+                      </label>
+                   </div>
                 </div>
               </div>
 
-              <div className="input-group">
-                <label>Nueva Contraseña (Opcional)</label>
-                <input 
-                  type="password" 
-                  disabled={!isEditing}
-                  placeholder="Sin cambios"
-                  value={formData.password}
-                  onChange={(e) => setFormData({...formData, password: e.target.value})}
-                />
+              <div className="pf-actions">
+                {isEditing ? (
+                  <>
+                    <button type="button" className="pf-btn-cancel" onClick={() => {setIsEditing(false); setPreview(null);}}>
+                      CANCELAR
+                    </button>
+                    <button type="submit" className="pf-btn-save">
+                      GUARDAR CAMBIOS
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" className="pf-btn-edit" onClick={() => setIsEditing(true)}>
+                    ⚙️ EDITAR MIS DATOS
+                  </button>
+                )}
               </div>
-            </div>
-
-            <div className="profile-actions-bar">
-              {isEditing ? (
-                <>
-                  <button type="button" className="btn-cancel" onClick={() => {setIsEditing(false); setPreview(null);}}>Cancelar</button>
-                  <button type="submit" className="btn-save-changes">Guardar Cambios</button>
-                </>
-              ) : (
-                <button type="button" className="btn-edit-mode" onClick={() => setIsEditing(true)}>⚙️ Editar Perfil</button>
-              )}
-            </div>
-          </form>
-        </section>
-        
-        <section className="history-card">
-          <h3>📦 Historial de Compras</h3>
-          <p className="empty-msg">Aún no tienes pedidos registrados.</p>
-        </section>
-      </main>
+            </form>
+          </div>
+        </main>
+      </div>
     </div>
   );
 };

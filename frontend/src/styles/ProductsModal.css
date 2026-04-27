@@ -1,179 +1,167 @@
-/* ProductsModal.css - KitchenPro Slim Edition */
-
+/* --- OVERLAY --- */
 .pm-overlay {
   position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.8);
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(4px);
   display: flex;
-  align-items: center; /* Centrado perfecto */
+  align-items: center;
   justify-content: center;
   z-index: 9999;
   padding: 20px;
 }
 
-.pm-container {
+/* --- CONTENEDOR MODAL --- */
+.pm-modal-card {
   background: #fff;
   width: 100%;
-  max-width: 480px; /* Reducimos el ancho para que sea más vertical */
-  max-height: 90vh; /* NUNCA superará el 90% de la pantalla */
+  max-width: 900px;
   border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  overflow: hidden;
   display: flex;
-  flex-direction: column; /* Estructura interna flexible */
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-  border-top: 6px solid #e67e22;
-  animation: pmPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex-direction: column;
 }
 
-/* HEADER FIJO */
-.pm-header {
-  padding: 15px 25px;
+/* --- HEADER --- */
+.pm-modal-header {
+  padding: 25px 30px;
+  background: #FFF9F3; /* Crema suave */
+  border-bottom: 1px solid #F3E5D8;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #f1f5f9;
-  flex-shrink: 0; /* No se encoge */
 }
 
-.pm-header h2 {
-  font-size: 0.9rem;
-  color: #1e293b;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  font-weight: 800;
-  margin: 0;
+.header-title { display: flex; gap: 15px; align-items: center; }
+.header-icon { font-size: 2rem; }
+.pm-modal-header h2 { font-family: 'Libre Baskerville', serif; color: #5D4037; font-size: 1.4rem; margin: 0; }
+.pm-modal-header p { font-size: 0.85rem; color: #8D7766; margin: 5px 0 0; }
+
+.pm-close-x {
+  background: none; border: none; font-size: 2rem; color: #BCB0A7; cursor: pointer; transition: 0.2s;
+}
+.pm-close-x:hover { color: #5D4037; }
+
+/* --- FORMULARIO GRID --- */
+.pm-main-form { padding: 30px; }
+.pm-form-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 30px;
 }
 
-/* ÁREA DE IMAGEN COMPACTA */
-.pm-image-section {
-  flex-shrink: 0;
-  background: #f8fafc;
-}
+.pm-field { margin-bottom: 20px; }
+.pm-field label { display: block; font-size: 0.85rem; font-weight: 700; color: #5D4037; margin-bottom: 8px; }
 
-.pm-dropzone {
+.pm-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+.pm-main-form input, 
+.pm-main-form select, 
+.pm-main-form textarea {
   width: 100%;
-  height: 150px; /* Altura reducida para ahorrar espacio */
+  padding: 12px;
+  border: 1px solid #E9D8C5;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #333;
+  transition: border-color 0.3s;
+}
+
+.pm-main-form input:focus, .pm-main-form select:focus {
+  outline: none;
+  border-color: #D4A373; /* Terracota */
+}
+
+/* --- SECCIÓN IMAGEN --- */
+.pm-upload-container {
+  background: #fdfdfd;
+  border: 2px dashed #E9D8C5;
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+}
+
+.pm-preview-box {
+  width: 100%;
+  height: 250px;
+  background: #fff;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  cursor: pointer;
-  border-bottom: 1px solid #f1f5f9;
+  overflow: hidden;
+  margin-bottom: 15px;
+  border: 1px solid #f0f0f0;
 }
 
-.pm-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 10px;
-}
+.pm-img-full { width: 100%; height: 100%; object-fit: contain; }
+.placeholder-icon { font-size: 3rem; opacity: 0.3; }
 
-.pm-upload-btn {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  background: #2c3e50;
+.pm-upload-trigger {
+  display: inline-block;
+  padding: 10px 20px;
+  background: #D4A373;
   color: white;
-  padding: 5px 10px;
   border-radius: 4px;
-  font-size: 0.65rem;
   font-weight: 700;
-  text-transform: uppercase;
-}
-
-/* FORMULARIO CON SCROLL INTERNO (Aquí está el truco) */
-.pm-form-section {
-  padding: 20px 25px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  overflow-y: auto; /* Permite scroll si el contenido es largo */
-  flex-grow: 1; /* Ocupa el espacio sobrante */
-}
-
-/* Estilo de los grupos */
-.pm-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.pm-group label {
-  font-size: 0.65rem;
-  font-weight: 800;
-  color: #94a3b8;
-  text-transform: uppercase;
-}
-
-.pm-input, .pm-textarea {
-  border: none;
-  border-bottom: 2px solid #e2e8f0;
-  padding: 8px 0;
-  font-size: 0.9rem;
-  background: transparent;
+  font-size: 0.8rem;
+  cursor: pointer;
   transition: 0.3s;
 }
 
-.pm-input:focus {
-  outline: none;
-  border-bottom-color: #e67e22;
-}
+.pm-upload-trigger:hover { background: #5D4037; }
+.pm-help-text { font-size: 0.75rem; color: #BCB0A7; margin-top: 10px; }
 
-.pm-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.pm-textarea {
-  min-height: 60px;
-  resize: none;
-  font-size: 0.85rem;
-}
-
-/* FOOTER FIJO ABAJO */
-.pm-footer {
-  padding: 15px 25px;
-  background: #f8fafc;
+/* --- FOOTER --- */
+.pm-modal-footer {
+  padding: 20px 30px;
+  background: #fafafa;
+  border-top: 1px solid #eee;
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
-  border-top: 1px solid #f1f5f9;
-  flex-shrink: 0;
+  gap: 15px;
 }
 
-.pm-btn-cancel {
-  background: transparent;
-  border: 1px solid #cbd5e1;
-  color: #64748b;
-  padding: 8px 16px;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.pm-btn-save {
-  background: #1e293b;
-  color: #fff;
+.pm-btn-secondary {
+  background: #eee;
+  color: #666;
   border: none;
-  padding: 8px 20px;
+  padding: 12px 25px;
   border-radius: 6px;
-  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  transition: 0.2s;
 }
 
-.pm-btn-save:hover {
-  background: #e67e22;
+.pm-btn-primary {
+  background: #5D4037;
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s;
 }
 
-/* Scrollbar estilizado para que no se vea feo */
-.pm-form-section::-webkit-scrollbar { width: 4px; }
-.pm-form-section::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+.pm-btn-primary:hover { background: #3E2723; transform: scale(1.02); }
 
-@keyframes pmPop {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+/* --- ANIMACIONES --- */
+.animate-slide-up {
+  animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pm-fade-in { animation: fadeIn 0.3s ease-in; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .pm-form-grid { grid-template-columns: 1fr; }
+  .pm-modal-card { max-height: 90vh; overflow-y: auto; }
 }
